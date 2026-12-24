@@ -1,0 +1,5 @@
+{
+  "title": "Shared application close lifecycle",
+  "version": "0.1.0",
+  "modules": ["lifecycle.js"]
+}

@@ -1,0 +1,31 @@
+header.nicotine-app-bar{position:relative;z-index:1;display:flex;align-items:center;gap:0;flex-shrink:0;padding:6px 10px 6px 20px;margin:0;border-bottom:1px solid var(--line,var(--theme-border,#2b3541));background:var(--panel);color:var(--text);user-select:none;-webkit-user-select:none;cursor:move}
+.nicotine-app-bar .nicotine-app-header{flex-shrink:0;margin-right:auto}
+.nicotine-app-bar .nicotine-app-versions{position:absolute;left:16px;bottom:-.5em;margin:0!important;padding:0 4px;background:linear-gradient(to bottom,var(--panel,var(--theme-surface)) 50%,var(--theme-background,var(--bg)) 50%);line-height:1;white-space:nowrap}
+.nicotine-app-bar .spacer{flex:1}
+.nicotine-app-bar :is(button,a,select,[role="button"],input[type="button"],input[type="checkbox"],input[type="radio"]){cursor:default}
+.nicotine-app-bar :disabled{cursor:default}
+.nicotine-app-bar :is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"],label:has(> input:disabled)){pointer-events:none}
+.nicotine-app-bar > button:hover:not(:disabled),
+.nicotine-app-bar > [data-toolbar-group] > button:hover:not(:disabled),
+.nicotine-app-bar > .menu-wrap > button:hover:not(:disabled){opacity:.75}
+.nicotine-app-bar button:active:not(:disabled){transform:translate(1px,1px)}
+/* Match the native button group in webview-macos.js even without toolbar actions. */
+.nicotine-app-bar[data-macos-window-controls]{
+  box-sizing:border-box;
+  height:45px;
+  padding-left:10px;
+}
+.nicotine-app-bar[data-macos-window-controls] .nicotine-mac-controls-space{flex:0 0 26px;align-self:stretch}
+.nicotine-app-bar[data-macos-window-controls="full"] .nicotine-mac-controls-space{flex-basis:70px}
+.nicotine-app-bar[data-macos-window-controls] :is([data-nicotine-window-close],[data-nicotine-window-minimize],[data-nicotine-window-maximize]){display:none!important}
+.nicotine-app-bar[data-macos-window-controls] .nicotine-mac-controls-space{order:-10}
+.nicotine-app-bar[data-macos-window-controls] > :is([data-native-menu-button],:has(> [data-native-menu-button])){order:-2}
+.nicotine-app-bar[data-macos-window-controls] > [data-toolbar-group]{flex-direction:row-reverse;margin-left:0}
+.nicotine-app-bar[data-macos-window-controls] > .spacer{order:5}
+.nicotine-app-bar[data-macos-window-controls] > .nicotine-app-header{order:10;margin-left:auto;margin-right:0}
+.nicotine-app-bar[data-macos-window-controls] .nicotine-app-header > div:first-child{flex-direction:row-reverse}
+.nicotine-app-bar[data-macos-window-controls] .nicotine-app-versions{left:auto;right:6px}
+html .nicotine-app-bar button[data-nicotine-window-close]{display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;padding:0;font-size:24px;line-height:1;border:0!important;background:transparent!important;box-shadow:none!important}
+html .nicotine-app-bar :is(button[data-nicotine-window-minimize],button[data-nicotine-window-maximize]){display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;padding:0;font-size:20px;line-height:1;border:0!important;background:transparent!important;box-shadow:none!important}
+html .nicotine-app-bar:has([data-nicotine-window-close]) button[data-native-menu-button]{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;font-size:22px;line-height:1;border:0!important;background:transparent!important;box-shadow:none!important}
+@media(max-width:850px){header.nicotine-app-bar{padding:6px 10px}.nicotine-app-bar .nicotine-app-versions{left:6px}}

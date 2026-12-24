@@ -1,0 +1,4 @@
+{
+  "description": "Generic Java interop through JNI, with cached explicit JVM signatures.",
+  "assets": ["README.md"]
+}

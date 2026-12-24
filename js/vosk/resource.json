@@ -1,0 +1,40 @@
+{
+  "version": "0.1.3",
+  "description": "Offline Android speech provider using Vosk, separate from the Nicotine runtime.",
+  "assets": [
+    "java/org/nicotine/vosk/*.java",
+    "README.md"
+  ],
+  "android_artifacts": [
+    {
+      "name": "vosk-android-0.3.75.aar",
+      "url": "https://repo.maven.apache.org/maven2/com/alphacephei/vosk-android/0.3.75/vosk-android-0.3.75.aar",
+      "sha256": "ab2f8b91ac8051561aa325546b35fed9a68b36b8121bac5c6fb927525c4adfad",
+      "kind": "aar"
+    },
+    {
+      "name": "jna-5.18.1.aar",
+      "url": "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.18.1/jna-5.18.1.aar",
+      "sha256": "7f053e3ec99e14dd71259c82c1c8a02738d64a13c31226b2acc170f3060951e0",
+      "kind": "aar"
+    },
+    {
+      "name": "vosk-android-0.3.75-sources.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/alphacephei/vosk-android/0.3.75/vosk-android-0.3.75-sources.jar",
+      "sha256": "e4c65b8b5bc6eda351c5fb29cfa4249f29bc9e8b5e346d168185815f59954446",
+      "kind": "source"
+    },
+    {
+      "name": "jna-5.18.1-sources.jar",
+      "url": "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.18.1/jna-5.18.1-sources.jar",
+      "sha256": "0b9224e215b3c6a464959e3f994ddd64c14d46fb4014facd6afa1cc18e469466",
+      "kind": "source"
+    },
+    {
+      "name": "speech-model.zip",
+      "url": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
+      "sha256": "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498",
+      "kind": "asset"
+    }
+  ]
+}

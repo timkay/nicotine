@@ -1,0 +1,5 @@
+{
+  "title": "Application log viewer",
+  "modules": ["owned.js", "app.js"],
+  "assets": ["index.html", "page.js"]
+}

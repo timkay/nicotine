@@ -1,0 +1,4 @@
+{
+  "description": "Android Activity, WebView adapter and explicit lifecycle forwarding.",
+  "assets": ["page.js", "java/org/nicotine/android/*.java", "README.md"]
+}

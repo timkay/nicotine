@@ -1,0 +1,5 @@
+{
+  "title": "Streaming SHA-2",
+  "description": "Incremental SHA-256 and SHA-512 through installed desktop cryptography libraries.",
+  "modules": ["adapter.js", "portable.js"]
+}

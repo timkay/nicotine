@@ -1,0 +1,11 @@
+GNU C Library (system shared libraries)
+
+Copyright (C) 1991-2026 Free Software Foundation, Inc.
+
+Nicotine on glibc-based Linux systems dynamically links to the system C and
+math libraries. These libraries are not included in the Nicotine executable.
+They are primarily licensed under GNU LGPL version 2.1 or later. The complete
+LGPL 2.1 text follows in this notice collection. Consult your distribution
+for the library sources and any additional component notices.
+
+Source: https://sourceware.org/glibc/

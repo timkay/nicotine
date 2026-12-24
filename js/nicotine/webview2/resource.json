@@ -1,0 +1,4 @@
+{
+  "title": "Windows WebView2 adapter",
+  "description": "Native WebView2 hosting and readable discovery of the installed Windows browser runtime."
+}

@@ -1,0 +1,5 @@
+{
+  "title": "System zlib",
+  "description": "Incremental compression, decompression, CRC-32 and Adler-32 through the installed Linux or macOS zlib.",
+  "modules": ["adapter.js"]
+}

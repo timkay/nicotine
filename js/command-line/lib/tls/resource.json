@@ -1,0 +1,4 @@
+{
+  "title": "Native TLS streams",
+  "description": "Verified client TLS through installed OpenSSL/GnuTLS or the operating system."
+}

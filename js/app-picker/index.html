@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nicotine Launcher</title>
+  <style>/* launcher:style */</style>
+</head>
+<body>
+  <header data-nicotine-toolbar>
+    <!-- launcher:header -->
+    <input data-toolbar-center id="search" type="search" aria-label="Search apps" placeholder="Search apps" autocomplete="off">
+    <div class="header-actions" data-toolbar-group>
+    <div class="view-toggle" role="group" aria-label="App view">
+      <button id="list" type="button" aria-label="List view" title="List view" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/>
+        </svg>
+      </button>
+      <button id="grid" type="button" aria-label="Tile view" title="Tile view" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="4" y="4" width="6" height="6" rx="1"/>
+          <rect x="14" y="4" width="6" height="6" rx="1"/>
+          <rect x="4" y="14" width="6" height="6" rx="1"/>
+          <rect x="14" y="14" width="6" height="6" rx="1"/>
+        </svg>
+      </button>
+    </div>
+    <button id="menu-toggle" data-native-menu-button aria-label="Application menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+  <nav id="menu" data-native-menu hidden>
+    <button id="refresh" hidden>Refresh Apps</button>
+    <button id="recent" hidden>Recent downloads</button>
+    <button id="server" hidden>Update source…</button>
+    <button id="top" role="menuitemcheckbox" aria-checked="false">Always on top</button>
+    <button id="startup" role="menuitemcheckbox" aria-checked="false">Start at login</button>
+    <button type="button" data-nicotine-about>About…</button>
+    <button id="quit">Quit</button>
+  </nav>
+  <p id="notice" role="alert" hidden></p>
+  <main id="apps" class="grid" aria-label="Apps"></main>
+  <p id="no-results" role="status" hidden>No matching apps.</p>
+  <dialog id="server-dialog"><form id="server-form"><label>Update catalog URL <input id="catalog-url" type="url" required></label><button>Use catalog</button></form></dialog>
+  <script>/* launcher:view */</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{
+  "title": "Application launcher",
+  "assets": ["download-view.js", "build-view.js"]
+}

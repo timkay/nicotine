@@ -1,0 +1,32 @@
+{
+  "version": "0.1.0",
+  "identifier": "com.thingcontrol.speech.ios",
+  "description": "Shared foreground on-device iOS speech recognition",
+  "platforms": [
+    "ios"
+  ],
+  "assets": [
+    "speech.m",
+    "README.md"
+  ],
+  "ios": {
+    "native_frameworks": [
+      {
+        "name": "NicotineSpeech",
+        "sources": [
+          "speech.m"
+        ],
+        "frameworks": [
+          "Foundation",
+          "AVFoundation",
+          "Speech",
+          "UIKit"
+        ]
+      }
+    ]
+  },
+  "plist": {
+    "NSMicrophoneUsageDescription": "Listen to speech while this app is open.",
+    "NSSpeechRecognitionUsageDescription": "Transcribe speech on this device."
+  }
+}

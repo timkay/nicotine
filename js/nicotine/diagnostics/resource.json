@@ -1,0 +1,5 @@
+{
+  "title": "Window failure diagnostics",
+  "description": "Private failure reports captured before opt-in renderer recovery and Linux native-loop watchdog restarts.",
+  "version": "0.1.1"
+}

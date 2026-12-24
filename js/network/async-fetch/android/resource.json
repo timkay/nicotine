@@ -1,0 +1,12 @@
+{
+  "title": "Android system HTTP fetch",
+  "platforms": ["android"],
+  "modules": ["worker.js"],
+  "worker_modules": [
+    "js/network/async-fetch/android/worker.js",
+    "js/jni/java.js",
+    "js/jni/subclass.js",
+    "js/jni/subclass-reflection.js",
+    "js/jni/dex.js"
+  ]
+}

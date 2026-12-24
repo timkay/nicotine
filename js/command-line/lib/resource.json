@@ -1,0 +1,4 @@
+{
+  "title": "Shared command libraries",
+  "description": "Shared compression, archive, hashing and native HTTPS helpers for command-line applications."
+}

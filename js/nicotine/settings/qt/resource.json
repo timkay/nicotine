@@ -1,0 +1,6 @@
+{
+  "title": "Qt Settings presentation",
+  "assets": [
+    "NativeSettings.qml"
+  ]
+}

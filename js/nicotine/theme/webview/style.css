@@ -1,0 +1,64 @@
+/* Theme chrome, not desktop images, canvases, charts or semantic status colors. */
+:root[data-nicotine-theme]{background-color:var(--theme-window-background,var(--theme-background))!important;color:var(--theme-text)!important}
+html[data-nicotine-theme] body{background-color:var(--theme-window-background,var(--theme-background));color:var(--theme-text)}
+html[data-nicotine-theme] .shell{background:var(--theme-background)!important;color:var(--theme-text)}
+html[data-nicotine-theme] :is(dialog,#menu,.menu,.sidebar,aside){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
+html[data-nicotine-theme] :is(button,input:not([type="checkbox"]),select,textarea){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important;accent-color:var(--theme-accent)}
+/* Draw the indicator from palette colors. WebKit's native checkbox paints
+   its own pale border and hover fill regardless of the CSS border color. */
+html[data-nicotine-theme] input[type="checkbox"] {
+  appearance:none; box-sizing:border-box; display:inline-block; position:relative;
+  inline-size:1em; block-size:1em; padding:0; vertical-align:middle;
+  --checkbox-edge:color-mix(in srgb,var(--theme-text) 64%,var(--theme-surface));
+  border:2px solid var(--checkbox-edge); border-radius:3px; background:var(--theme-surface);
+}
+html[data-nicotine-theme] input[type="checkbox"]:disabled {--checkbox-edge:var(--theme-border)}
+html[data-nicotine-theme] input[type="checkbox"]:is(:checked,:indeterminate) {
+  border-color:transparent; background:var(--theme-accent);
+}
+html[data-nicotine-theme] input[type="checkbox"]:disabled:is(:checked,:indeterminate) {background:var(--checkbox-edge)}
+html[data-nicotine-theme] input[type="checkbox"]:is(:checked,:indeterminate)::before {
+  content:""; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  inline-size:.65em; block-size:.5em; background:Canvas;
+  clip-path:polygon(0 48%,17% 28%,39% 52%,82% 0,100% 19%,39% 95%);
+}
+html[data-nicotine-theme] input[type="checkbox"]:indeterminate::before {block-size:2px;clip-path:none}
+@media (forced-colors:active) {
+  html[data-nicotine-theme] input[type="checkbox"] {appearance:auto}
+  html[data-nicotine-theme] input[type="checkbox"]::before {display:none}
+}
+html[data-nicotine-theme] label:has(input[type="checkbox"]:enabled),
+html[data-nicotine-theme] input[type="checkbox"]:enabled + label{color:var(--theme-text)}
+html[data-nicotine-theme] label:has(input[type="checkbox"]:disabled),
+html[data-nicotine-theme] input[type="checkbox"]:disabled + label{color:GrayText}
+html[data-nicotine-theme] button:hover:not(:disabled){border-color:var(--theme-accent)!important}
+html[data-nicotine-theme] :is(h1,h2,h3){color:var(--theme-text)!important}
+html[data-nicotine-theme] :is(header p,.dialog-note,#remote-status){color:var(--theme-muted)!important}
+html[data-nicotine-theme] :is(#computer-layout,.preview-panel){background-color:var(--theme-background)!important;border-color:var(--theme-border)!important}
+html[data-nicotine-theme] :is(a:not(.connection-error),.link){color:var(--theme-accent)}
+html[data-nicotine-theme] :is(button,input,select,textarea,a):focus-visible{outline-color:var(--theme-accent)}
+/* Relay's remote overlay must remain transparent for its native clipping. */
+html.remote-active[data-nicotine-theme],html[data-nicotine-theme] body.remote-active{background:transparent!important}
+
+/* Existing apps use these semantic aliases; keep one palette for all consumers. */
+:root[data-nicotine-theme]{--bg:var(--theme-background);--panel:var(--theme-surface);--ink:var(--theme-text);--text:var(--theme-text);--muted:var(--theme-muted);--line:var(--theme-border);--accent:var(--theme-accent);--hover:var(--theme-surface)}
+html[data-nicotine-theme] :is(.app-card,.app-row,header,.toolbar,.card,.panel){background-color:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
+
+#nicotine-theme-dialog .nicotine-theme-close{display:block;margin:20px 0 0 auto}
+
+/* Mouse focus and initial dialog focus do not need keyboard navigation rings.
+   Editing carets and the controls' ordinary borders remain visible. */
+html[data-nicotine-input="pointer"] :focus{outline:none!important}
+html[data-nicotine-input="pointer"] :is(button,input,select,textarea):focus{box-shadow:none!important}
+html[data-nicotine-theme][data-nicotine-input="keyboard"] :is(button,select,a,input,textarea):focus{outline:2px solid var(--theme-accent)!important;outline-offset:2px}
+html[data-nicotine-theme] .nicotine-theme-restore,
+html[data-nicotine-theme] .nicotine-theme-restore:hover:not(:disabled){background:#ffffff!important;color:#a83b43!important;border-color:#c8767d!important}
+html[data-nicotine-theme] .nicotine-theme-restore:focus-visible{outline-color:#a83b43!important}
+
+html[data-nicotine-theme][data-nicotine-input="keyboard"] .nicotine-theme-restore:focus{outline-color:#a83b43!important}
+
+/* Keep the live preview visible behind a compact, movable theme chooser. */
+#nicotine-theme-dialog{position:fixed;box-sizing:border-box;width:360px;max-width:calc(100vw - 16px);height:fit-content;max-height:calc(100vh - 16px);padding:20px;overflow:auto;border:1px solid var(--theme-border);border-radius:10px;box-shadow:0 8px 28px #0004}
+#nicotine-theme-dialog::backdrop{background:transparent;backdrop-filter:none}
+#nicotine-theme-heading{margin:-20px -20px 0;padding:20px 20px 18px;border-radius:9px 9px 0 0;cursor:move;touch-action:none;user-select:none}
+#nicotine-theme-heading:focus-visible{outline:2px solid var(--theme-accent);outline-offset:3px}

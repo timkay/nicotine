@@ -1,0 +1,4 @@
+{
+  "title": "Node-compatible streams",
+  "description": "Shared stream and networking APIs for GUI apps and BusyBox node."
+}

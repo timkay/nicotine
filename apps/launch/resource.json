@@ -1,0 +1,21 @@
+{
+  "version": "0.1.22",
+  "publish": false,
+  "source_download": false,
+  "title": "Launch",
+  "description": "Start one app or inspect engine information.",
+  "identifier": "com.thingcontrol.launch",
+  "interface": "deferred",
+  "platforms": [
+    "linux",
+    "macos",
+    "windows"
+  ],
+  "executable": "NicotineLaunch",
+  "dependencies": [
+    "command-line/command.js",
+    "command-line/arguments.js",
+    "utf8.js"
+  ],
+  "privacy_policy": "https://nicotine.thingcontrol.com/privacy"
+}

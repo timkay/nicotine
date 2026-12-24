@@ -1,0 +1,2 @@
+* text=auto eol=lf
+/vendor/tree-sitter/bash/test/corpus/** -text -eol

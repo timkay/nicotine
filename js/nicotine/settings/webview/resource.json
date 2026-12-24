@@ -1,0 +1,9 @@
+{
+  "title": "WebView Settings presentation",
+  "assets": [
+    "index.html",
+    "view.js",
+    "navigation.js",
+    "settings-view.js"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Local binary WebSocket transport",
+  "version": "0.1.10",
+  "description": "Loopback WebSocket server, bounded binary streams, private viewer routes and native socket notifications.",
+  "assets": [
+    "README.md"
+  ]
+}

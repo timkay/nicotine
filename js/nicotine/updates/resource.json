@@ -1,0 +1,30 @@
+{
+  "title": "Shared application updates",
+  "version": "0.1.0",
+  "android_artifacts": [
+    {
+      "name": "app-update-2.1.0.aar",
+      "kind": "aar",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/android/play/app-update/2.1.0/app-update-2.1.0.aar",
+      "sha256": "1565e9ef014f7cb7193f0462e4d817480aff4b333fc7f7e0052bb932cc28820d"
+    },
+    {
+      "name": "core-common-2.0.3.aar",
+      "kind": "aar",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/android/play/core-common/2.0.3/core-common-2.0.3.aar",
+      "sha256": "4303255f152c59b954919bb471d14ee5fed2df783565dea8528b08083ba7342b"
+    },
+    {
+      "name": "play-services-tasks-18.1.0.aar",
+      "kind": "aar",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.1.0/play-services-tasks-18.1.0.aar",
+      "sha256": "d60575eae39350e6234858bc9d7d775375707ae82a684e6caf7f3e41a12e25a2"
+    },
+    {
+      "name": "play-services-basement-18.3.0.aar",
+      "kind": "aar",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.3.0/play-services-basement-18.3.0.aar",
+      "sha256": "6c11ae3eb2dd7f17373f919c4c557a70e4cf891bc0c9b66926a0a6445d654352"
+    }
+  ]
+}

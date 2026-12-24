@@ -1,0 +1,4 @@
+{
+  "title": "Automatic application restart",
+  "description": "Watch the original GUI app, validate a stable replacement, save state and restart."
+}

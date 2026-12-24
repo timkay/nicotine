@@ -1,0 +1,5 @@
+{
+  "title": "Native titlebar menus",
+  "description": "Shared local-page menu actions presented by Linux and Windows titlebars.",
+  "assets": ["page.js"]
+}

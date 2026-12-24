@@ -1,0 +1,49 @@
+{
+  "version": "0.1.67",
+  "title": "Clock",
+  "identifier": "com.thingcontrol.clock",
+  "executable": "Clock",
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "ios",
+    "android"
+  ],
+  "description": "An analog clock with a stopwatch and split timing.",
+  "assets": [
+    "icon.svg"
+  ],
+  "ios": {
+    "target": "NicotineClock",
+    "device_families": [
+      1,
+      2
+    ],
+    "minimum_version": "16.0",
+    "display_name": "Clock",
+    "identifier": "com.nicotine.clock"
+  },
+  "android": {
+    "activity": "org.nicotine.android.HostActivity",
+    "permissions": [],
+    "package": "com.thingcontrol.clock",
+    "website_package": "com.thingcontrol.clock",
+    "website_certificate_sha256": "18e36907786f9bcae07c9f3313a98cf28a22bad0f8fd5f94ed2207a4453c4e77",
+    "version_code": 10067
+  },
+  "privacy_policy": "https://nicotine.thingcontrol.com/privacy",
+  "play_testing": {
+    "available": true,
+    "package": "com.thingcontrol.clock",
+    "public_link": "https://play.google.com/apps/testing/com.thingcontrol.clock",
+    "version": "0.1.66",
+    "verified_at": "2026-12-09T05:36:21.260936+00:00"
+  },
+  "testflight": {
+    "available": true,
+    "public_link": "https://testflight.apple.com/join/bxXj197W",
+    "build_id": "717e519b-f88f-4a41-b225-318ecd5f46db",
+    "version": "0.1.56"
+  }
+}

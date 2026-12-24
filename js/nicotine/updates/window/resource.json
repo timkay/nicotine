@@ -1,0 +1,6 @@
+{
+  "title": "Window update checks and actions",
+  "version": "0.1.0",
+  "modules": ["check.js"],
+  "platforms": ["linux", "macos", "windows", "android", "ios"]
+}

@@ -1,0 +1,19 @@
+NICOTINE THIRD-PARTY NOTICES BEGIN
+
+This collection identifies third-party software used by the standard Nicotine
+runtime. It does not grant a license to Nicotine's own code or application
+source. A component's terms apply to that component, not automatically to
+the entire executable. Some notices cover system libraries rather than
+redistributed library code. No uzlib decoder is included in this build.
+
+QuickJS is compiled into the engine. libffi is either linked statically or
+loaded as a system shared library, depending on the platform/build.
+
+Windows builds also contain MinGW-w64 CRT and winpthreads support. GCC
+support code is covered by GPLv3 with the GCC Runtime Library Exception;
+the exception permits eligible combinations with proprietary programs.
+
+OS frameworks and application-selected libraries have their own terms.
+WebView2Loader.dll, when distributed with an application, carries a separate
+WebView2-LICENSE.txt. This collection does not inventory arbitrary libraries
+that application code may load dynamically.

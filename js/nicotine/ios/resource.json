@@ -1,0 +1,10 @@
+{
+  "description": "Shared iOS application adapters: UIKit and WebKit through the native ABI, with a minimal reusable engine entry point.",
+  "assets": [
+    "README.md",
+    "host.m",
+    "CMakeLists.txt",
+    "lifecycle.h",
+    "lifecycle.m"
+  ]
+}

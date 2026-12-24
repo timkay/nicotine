@@ -1,0 +1,4 @@
+{
+  "title": "Shared webview dialogs",
+  "assets": ["style.css", "page.js"]
+}

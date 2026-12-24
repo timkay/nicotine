@@ -1,0 +1,13 @@
+Additional source-file copyrights under the QuickJS MIT license above:
+
+Copyright (c) 2016-2017 Fabrice Bellard
+Copyright (c) 2017 Fabrice Bellard
+Copyright (c) 2017-2018 Charlie Gordon
+Copyright (c) 2017-2018 Fabrice Bellard
+Copyright (c) 2017-2021 Charlie Gordon
+Copyright (c) 2017-2021 Fabrice Bellard
+Copyright (c) 2017-2025 Charlie Gordon
+Copyright (c) 2017-2025 Fabrice Bellard
+Copyright (c) 2018 Charlie Gordon
+Copyright (c) 2018-2021 Fabrice Bellard
+Copyright (c) 2024 Fabrice Bellard

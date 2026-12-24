@@ -1,0 +1,5 @@
+{
+  "title": "Styled WebView windows",
+  "description": "App-drawn window surfaces with framework-owned native movement, resizing and lifecycle.",
+  "assets": ["page.js"]
+}

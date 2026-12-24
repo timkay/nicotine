@@ -1,0 +1,33 @@
+dialog.nicotine-dialog {
+  width: 660px;
+  max-width: calc(100vw - 24px);
+  max-height: none;
+  padding: 16px;
+  overflow: visible;
+}
+.nicotine-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.nicotine-dialog-heading h2 { margin: 0; }
+.nicotine-dialog-heading button {
+  flex: 0 0 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  border: 0;
+  background: transparent;
+}
+.nicotine-dialog-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+@media (min-height: 660px) {
+  dialog.nicotine-dialog { width: 480px; }
+  .nicotine-dialog-sections { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

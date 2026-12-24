@@ -1,0 +1,4 @@
+Tiny inflate, pinned to https://github.com/jibsen/tinf/commit/57ffa1f1d5e3dde19011b2127bd26d01689b694b
+Only the zlib/Deflate decompressor and Adler-32 are compiled. No compressor or gzip wrapper.
+Nicotine modification: tinflate.c rejects trailing bytes after the final block.
+Other upstream files are unmodified. See LICENSE.

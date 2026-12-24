@@ -1,0 +1,86 @@
+Additional MinGW-w64 CRT notices
+
+Files: mingw-w64-crt/gdtoa/*
+       mingw-w64-crt/stdio/mingw_pformat.c
+Copyright: 1997-2001 Lucent Technologies
+License: Lucent
+ Permission to use, copy, modify, and distribute this software and
+ its documentation for any purpose and without fee is hereby
+ granted, provided that the above copyright notice appear in all
+ copies and that both that the copyright notice and this
+ permission notice and warranty disclaimer appear in supporting
+ documentation, and that the name of Lucent or any of its entities
+ not be used in advertising or publicity pertaining to
+ distribution of the software without specific, written prior
+ permission.
+ .
+ LUCENT DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE,
+ INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS.
+ IN NO EVENT SHALL LUCENT OR ANY OF ITS ENTITIES BE LIABLE FOR ANY
+ SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER
+ IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+ THIS SOFTWARE.
+
+Files: mingw-w64-crt/gdtoa/qnan.c
+       mingw-w64-crt/gdtoa/strtodnrp.c
+Copyright: 2004, 2005 David M. Gay
+           1998, 2000 Lucent Technologies
+License: David-Gay
+ Permission to use, copy, modify, and distribute this software and its
+ documentation for any purpose and without fee is hereby granted,
+ provided that the above copyright notice appear in all copies and
+ that both that the copyright notice and this permission notice and
+ warranty disclaimer appear in supporting documentation, and that the
+ name of the author or any of his current or former employers not be
+ used in advertising or publicity pertaining to distribution of the
+ software without specific, written prior permission.
+ .
+ THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE,
+ INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS.  IN
+ NO EVENT SHALL THE AUTHOR OR ANY OF HIS CURRENT OR FORMER EMPLOYERS
+ BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY
+ DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+ WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
+ ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
+ OF THIS SOFTWARE.
+
+Files: mingw-w64-crt/math/arm-common/s_remquo*.c
+       mingw-w64-crt/math/arm/s_*
+       mingw-w64-crt/math/s_erf.c
+       mingw-w64-crt/math/sf_erf.c
+       mingw-w64-crt/math/softmath/bsd_private.h
+       mingw-w64-crt/math/softmath/bsd_privatef.h
+       mingw-w64-crt/math/softmath/e_fmod.c
+       mingw-w64-crt/math/softmath/e_fmodf.c
+       mingw-w64-crt/math/softmath/e_pow.c
+       mingw-w64-crt/math/softmath/e_powf.c
+       mingw-w64-crt/math/softmath/e_remainder.c
+       mingw-w64-crt/math/softmath/e_remainderf.c
+       mingw-w64-crt/math/softmath/softmath_private.h
+Copyright: 1993 Sun Microsystems, Inc.
+License: Permissive-Sun
+ Permission to use, copy, modify, and distribute this software is
+ freely granted, provided that this notice is preserved.
+
+Files: mingw-w64-crt/misc/dirname.c
+       mingw-w64-crt/stdio/mingw_fprintf.c
+       mingw-w64-crt/stdio/mingw_pformat.*
+       mingw-w64-crt/stdio/mingw_printf.c
+       mingw-w64-crt/stdio/mingw_snprintf.c
+       mingw-w64-crt/stdio/mingw_sprintf.c
+       mingw-w64-crt/stdio/mingw_vfprintf.c
+       mingw-w64-crt/stdio/mingw_vprintf.c
+       mingw-w64-crt/stdio/mingw_vsnprintf.c
+       mingw-w64-crt/stdio/mingw_vsprintf.c
+Copyright: Keith Marshall
+License: Keith-Marshall
+ This is free software.  You may redistribute and/or modify it as you
+ see fit, without restriction of copyright.
+ .
+ This software is provided "as is", in the hope that it may be useful,
+ but WITHOUT WARRANTY OF ANY KIND, not even any implied warranty of
+ MERCHANTABILITY, nor of FITNESS FOR ANY PARTICULAR PURPOSE.  At no
+ time will the author accept any form of liability for any damages,
+ however caused, resulting from the use of this software.

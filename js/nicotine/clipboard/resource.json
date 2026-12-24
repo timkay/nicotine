@@ -1,0 +1,6 @@
+{
+  "title": "Desktop clipboard",
+  "version": "0.1.0",
+  "description": "Bounded local clipboard access through GTK, NSPasteboard or Win32. No files or clipboard contents are logged.",
+  "assets": ["README.md"]
+}

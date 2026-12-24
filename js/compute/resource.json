@@ -1,0 +1,5 @@
+{
+  "title": "Nicotine compute",
+  "description": "Optional, reviewable compute engines with explicit workload selection.",
+  "identifier": "com.thingcontrol.compute"
+}

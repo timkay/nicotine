@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#18232f"/>
+  <path d="M64 188V68h32l64 79V68h32v120h-31L96 107v81z" fill="#87d5c4"/>
+  <circle cx="197" cy="57" r="13" fill="#f4bc78"/>
+
+  <defs>
+    <radialGradient id="ember-glow">
+      <stop offset="0" stop-color="#ff9a24" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#ff6a00" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#ff6a00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Nicotine maker's mark: paper, glowing tip, and a wisp of smoke. -->
+  <g transform="translate(-8 0)">
+    <path d="M216 203c-14-9 12-13 0-25m9 21c-7-6 8-10 3-17" fill="none" stroke="#dce5eb" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+    <ellipse cx="222" cy="218.5" rx="17" ry="20" fill="url(#ember-glow)"/>
+    <rect x="183" y="212" width="39" height="13" rx="4" fill="#f6f0df"/>
+    <path d="M214 212h8v13h-8z" fill="#ff710b"/>
+    <path d="M222 215v7" stroke="#ffd08a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M188 215h20" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

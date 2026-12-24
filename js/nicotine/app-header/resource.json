@@ -1,0 +1,5 @@
+{
+  "title": "Application header",
+  "description": "Shared HTML application identity, window controls and drag behavior.",
+  "assets": ["style.css", "page.js"]
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Launch command handling",
+  "identifier": "com.thingcontrol.command-line",
+  "description": "Shared command-line behavior for Launch and Nicotine installation."
+}

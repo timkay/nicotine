@@ -1,0 +1,5 @@
+{
+  "title": "Application toolbar",
+  "description": "Shared layout for app-owned controls, identity and menu, standalone or docked.",
+  "assets": ["style.css", "page.js"]
+}

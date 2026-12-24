@@ -1,0 +1,4 @@
+{
+  "title": "Native network streams",
+  "description": "Shared TCP and native TLS with bounded event-driven I/O."
+}

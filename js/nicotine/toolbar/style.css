@@ -1,0 +1,99 @@
+[data-toolbar-layout], body:has(> [data-nicotine-toolbar]) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+body:has(> [data-nicotine-toolbar]) > main,
+body:has(> [data-nicotine-toolbar]) > [data-toolbar-content],
+[data-toolbar-layout] > [data-toolbar-content] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+body:has(> [data-nicotine-toolbar]) > :not(main):not([data-toolbar-content]),
+[data-toolbar-layout] > [data-nicotine-toolbar] {
+  flex-shrink: 0;
+}
+[data-nicotine-toolbar] {
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+[data-nicotine-toolbar] [data-toolbar-spacer] { flex: 1; }
+[data-nicotine-toolbar] [data-toolbar-group] { display: flex; align-items: center; gap: 8px; }
+[data-nicotine-toolbar] [data-toolbar-status] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.nicotine-docked [data-nicotine-toolbar] {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 40px;
+  height: auto;
+  padding: 4px 12px !important;
+  margin: 0;
+  cursor: default;
+}
+/* Dock owns the outer window and its caption buttons. */
+html.nicotine-docked [data-nicotine-toolbar] > :is([data-nicotine-window-minimize], [data-nicotine-window-maximize], [data-nicotine-window-close], .nicotine-mac-controls-space) {
+  display: none !important;
+}
+html.nicotine-docked :is(.nicotine-app-header, [data-toolbar-identity], [data-dock-banner], .nicotine-resize-edge) { display: none !important; }
+html.nicotine-docked [data-nicotine-toolbar] > [data-native-menu-button] {
+  display: inline-flex !important;
+  margin: 0;
+}
+html.nicotine-docked [data-nicotine-toolbar] :where(button, input:not([type=checkbox]):not([type=radio]), select) {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  padding: 4px 10px;
+  margin: 0;
+  line-height: 22px;
+  white-space: nowrap;
+}
+html.nicotine-docked [data-nicotine-toolbar] > [data-native-menu-button] {
+  padding: 4px;
+}
+html.nicotine-docked [data-nicotine-toolbar] [data-toolbar-group] { flex: 0 0 auto; }
+
+/* Centered search keeps equal side columns while action groups align right. */
+html.nicotine-docked [data-nicotine-toolbar]:has(> [data-toolbar-center]) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 240px) minmax(0, 1fr) auto;
+}
+html.nicotine-docked [data-nicotine-toolbar] > [data-toolbar-center] {
+  grid-column: 2;
+  justify-self: center;
+}
+html.nicotine-docked [data-nicotine-toolbar]:has(> [data-toolbar-center]) > [data-toolbar-group] {
+  grid-column: 3;
+  justify-self: end;
+}
+html.nicotine-docked [data-nicotine-toolbar]:has(> [data-toolbar-center]) > [data-native-menu-button] {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+}
+@media (max-width: 560px) {
+  html.nicotine-docked [data-nicotine-toolbar]:has(> [data-toolbar-center]) {
+    grid-template-columns: 0 minmax(60px, 1fr) auto auto;
+  }
+  html.nicotine-docked [data-nicotine-toolbar] > [data-toolbar-center] {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* macOS places the menu beside the leading traffic lights, including when Dock
+   supplies the window chrome. The application actions follow it. */
+[data-toolbar-macos] > [data-toolbar-menu] { order: -8; }
+html.nicotine-docked [data-toolbar-macos]:has(> [data-toolbar-center]) > [data-toolbar-menu] {
+  grid-column: 1;
+  justify-self: start;
+}
+html.nicotine-docked [data-toolbar-macos]:has(> [data-toolbar-center]) {
+  grid-template-columns: auto minmax(60px, 1fr) auto;
+}

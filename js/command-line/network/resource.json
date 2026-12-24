@@ -1,0 +1,4 @@
+{
+  "title": "Network command execution",
+  "modules": ["run.js"]
+}

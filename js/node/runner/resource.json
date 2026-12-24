@@ -1,0 +1,178 @@
+{
+  "title": "Node-compatible JavaScript runner",
+  "description": "Shared package resolution, Node builtins, npm loading and console execution.",
+  "assets": ["../../package.json"],
+  "npm_packages": [
+    {
+      "name": "aedes",
+      "version": "1.2.0",
+      "operations": "MQTT connect, fragmented subscribe, QoS 0/1, retained messages, unsubscribe, ping and disconnect",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "dns2",
+      "version": "3.1.1",
+      "operations": "UDP DNS query and exact A-record response",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "bonjour-service",
+      "version": "1.4.4",
+      "operations": "Service publication and independent Bonjour.find discovery across LAN hosts over IPv4 and IPv6 on Linux, macOS and Windows",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "http-proxy",
+      "version": "1.18.1",
+      "operations": "HTTP forwarding to a local backend with exact response",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "http-proxy-middleware",
+      "version": "4.2.0",
+      "operations": "Middleware HTTP forwarding to a local backend",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "ftp-srv",
+      "version": "4.6.3",
+      "operations": "Anonymous FTP upload/download, rename/delete and directory create/remove on loopback",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "ssh2",
+      "version": "1.17.0",
+      "operations": "OpenSSH and Nicotine client authentication and fixed-command execution; AES128-CTR/P256/RSA-SHA256; interactive shell and SFTP unverified",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "node-red",
+      "version": "5.0.8",
+      "operations": "HTTP-input, change and HTTP-response flow deployment; two independent requests returned expected bytes",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "json-server",
+      "version": "1.0.0-beta.15",
+      "operations": "Memory-backed REST create/read/update/list/delete; persistence unverified",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "webdav-server",
+      "version": "2.6.3",
+      "operations": "PUT/GET/DELETE and subsequent 404",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "smtp-server",
+      "version": "3.19.22",
+      "operations": "Plaintext EHLO, envelope, DATA and QUIT; authentication and TLS unverified",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "imapflow",
+      "version": "2.4.3",
+      "operations": "Plaintext login, mailbox selection, fragmented message retrieval and logout",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "redis",
+      "version": "6.3.0",
+      "operations": "Connection, PING, SET/GET, counters, pipelines, transactions, deletion and clean disconnect against a real Redis server",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "ioredis",
+      "version": "6.0.0",
+      "operations": "TCP, PING, SET/GET, pipelines, transactions, Lua/NOSCRIPT recovery, pub/sub and reconnect against a real Redis server",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "bullmq",
+      "version": "6.3.16",
+      "operations": "Enqueue, worker completion, delays, retries and persisted results using ioredis6 and node-redis6 against a real Redis server",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "mqtt",
+      "version": "5.16.1",
+      "operations": "MQTT.js client connects to Aedes in another NodeBox process; QoS0 Unicode, QoS1 acknowledgement/delivery, retained delivery, unsubscribe, and clean disconnect",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    },
+    {
+      "name": "express",
+      "version": "5.3.0",
+      "operations": "Hello World HTTP route using the unchanged Express package",
+      "tested_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ]
+    }
+  ],
+  "npm_guides": "package-guides.json"
+}

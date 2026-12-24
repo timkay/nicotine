@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Application log</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--theme-background);color:var(--theme-text);font:14px system-ui,sans-serif}
+header{flex:none}.tools{display:flex;align-items:center;gap:8px;margin-left:12px;flex:none}.tools label{display:flex;align-items:center;gap:7px}
+select{max-width:220px;padding:5px;background:var(--theme-surface);color:inherit;border:1px solid var(--theme-border);border-radius:4px}
+html button.icon{display:grid;place-items:center;width:36px;height:36px;padding:7px;background:transparent!important;color:inherit;border:0;border-radius:4px;cursor:default}html button.icon:hover{background:color-mix(in srgb,currentColor 9%,transparent)!important}button.icon:active{transform:translate(1px,1px)}button.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#notice{min-height:28px;padding:8px 14px 0;color:var(--theme-muted)}#entries{flex:1;min-height:0;margin:0;padding:0 14px 14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;user-select:text}#copy-buffer{position:fixed;left:-10000px;top:0;width:1px;height:1px}
+#empty{color:var(--theme-muted);padding:10px 14px}#close-mobile{display:none}@media(max-width:600px){.tools{gap:4px;margin-left:6px}.category-label{display:none}select{max-width:110px}}
+</style></head><body>
+<header><!-- nicotine:app-header -->
+<div class="tools" data-toolbar-group data-window-client>
+<label><span class="category-label">Category</span> <select id="category" aria-label="Filter log category"><option value="">All</option></select></label>
+<button class="icon" id="pause" title="Pause display" aria-label="Pause display" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button>
+<button class="icon" id="copy" title="Copy all logs" aria-label="Copy all logs"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1.5"/><path d="M16 8V3H3v13h5"/></svg></button>
+<button class="icon" id="clear" title="Clear logs" aria-label="Clear logs"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
+</div>
+</header>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="empty">No retained log entries.</div><pre id="entries" aria-label="Log entries"></pre>
+<textarea id="copy-buffer" aria-hidden="true" tabindex="-1"></textarea>
+<script>/* log:page */</script>
+</body></html>
