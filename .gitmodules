@@ -1,0 +1,6 @@
+[submodule "products/authenticator-keyboard"]
+	path = products/authenticator-keyboard
+	url = https://github.com/timkay/authenticator-keyboard.git
+[submodule "products/relay"]
+	path = products/relay
+	url = https://github.com/timkay/relay.git

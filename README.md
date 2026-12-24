@@ -8,6 +8,8 @@ Nicotine is a lightweight JavaScript runtime and application framework for Linux
 
 [Relay](https://github.com/timkay/relay) and [Authenticator Keyboard](https://github.com/timkay/authenticator-keyboard) each pin a Nicotine revision in `nicotine.lock`. You can run their tests from their own repositories.
 
+To check out both apps inside this framework checkout, run `python3 tools/products.py`. It initializes the pinned submodules and links their app directories under `apps/`.
+
 ## License
 
 Copyright (c) 2026 Tim Kay. Nicotine is available under the [MIT License](LICENSE).
