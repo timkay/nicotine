@@ -25,6 +25,13 @@ export class AppUpdates {
   }
 
   poll() {
+    if (this.settingsToDismiss) {
+      // A staged package can launch from inside the Settings button callback.
+      // Let that callback return before releasing its AppKit or WebKit controls.
+      const settings = this.settingsToDismiss;
+      this.settingsToDismiss = null;
+      settings.close();
+    }
     this.process.poll();
     this.updateCheck?.poll();
     if (this.updateCheck?.done) {
@@ -343,6 +350,8 @@ export class AppUpdates {
         }
         if (this.ready.kind === 'pkg') {
           fullApp.openInstaller(this.store, this.ready);
+          this.settingsToDismiss = this.app.settingsWindow;
+          this.app.evaluate?.('document.querySelector("dialog#nicotine-updates[open]")?.close();');
           return true;
         }
         if (['full','msix'].includes(this.ready.kind)) {
