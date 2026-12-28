@@ -1,101 +1,99 @@
 # Nicotine
 
-**Build cross-platform apps that humans and AI can read before they run.**
+Nicotine is an **AI-first JavaScript runtime and application framework** for cross-platform development on macOS, Windows, Linux, Android, and iOS. It is a lightweight replacement for Electron and Tauri (and Bun and Rattle!).
 
-Nicotine is an AI-first JavaScript platform for Linux, macOS, Windows, Android, and iOS. Build for five operating systems from one codebase. Keep the downloads small and the source easy to review. For new application projects, Nicotine is a lightweight replacement for Electron and Tauri **(and Bun and Rattle!)**.
+Nicotine is built on [QuickJS](https://bellard.org/quickjs/), written by Fabrice Bellard and Charlie Gordon. Bellard also created [FFmpeg and QEMU](https://bellard.org/).
 
-Nicotine builds on **QuickJS**, the JavaScript engine by Fabrice Bellard and Charlie Gordon. Bellard also created FFmpeg and QEMU. [QuickJS](https://bellard.org/quickjs/) · [Fabrice Bellard’s projects](https://bellard.org/)
+## AI-first development
 
-## What AI-first means
+Nicotine is ideal for AI authoring, debugging, and review because **the entire application fits in the context window**.
 
-Imagine asking an AI agent to change how a remote desktop handles the clipboard. To make a good change, it needs to see which computer has focus, who receives a paste, what happens when you switch desktops, and how each operating system handles the clipboard.
+The application, framework, and platform adapters are written in JavaScript. Application-specific behavior is implemented from first principles using native operations (whatever facilities are available to the base operating systems) directly. The code ordinarily required to bind each native function to JavaScript is generated automatically at runtime. This reduces the size and complexity of the application code, which speeds implementation, review, distribution, and maintenance.
 
-Nicotine is designed for **AI authoring, inspection, reasoning, and revision**. Keeping the implementation compact lets more of that related behavior fit in one AI context window. You and your agent can follow the whole path, make a change, and review its consequences together. The app can run entirely on the device without an AI service.
+## Application size
 
-## What fits in a Nicotine app?
+**Nicotine applications are a fraction of the size of comparable applications.** Relay, for example, supports RDP, VNC, and Apple High Performance screen sharing in a 1.3 MB download.
 
-| Application | What it does | Package size |
-| --- | --- | ---: |
-| [Relay](https://github.com/timkay/relay) | Move between remote desktops at a screen edge, keep one live region in a window, or use Apple High Performance screen sharing from Windows or Linux. | **1.10 MB** Linux · **1.30 MB** Windows · **1.84 MB** macOS |
-| [Authenticator Keyboard](https://github.com/timkay/authenticator-keyboard) | Generate one-time codes on a phone and type them on a paired computer over Bluetooth. | **1.80 MB** Android ARM64 development APK |
-| [Nok Bot](https://nicotine.thingcontrol.com/apps/nok-bot/) | Run the Grok Bot interface and its local services on Nicotine and NodeBox. This independent demo makes the case for SpaceXSI to adopt Nicotine. | **20.62 MB** Linux · **20.88 MB** Windows · **20.69 MB** macOS |
+| Application | Nicotine package | Comparable packages |
+| --- | ---: | --- |
+| [Relay](https://github.com/timkay/relay) · Remote desktop | **1.3 MB** | [1Remote](https://github.com/1Remote/1Remote/releases/tag/1.3.2) 17 MB · [RustDesk](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) 27 MB |
+| [Authenticator Keyboard](https://github.com/timkay/authenticator-keyboard) · One-time passwords | **1.8 MB** | [Aegis Authenticator](https://github.com/beemdevelopment/Aegis/releases/tag/v3.4.3) 7 MB |
+| [Nok Bot](https://nicotine.thingcontrol.com/apps/nok-bot/) · Grok Bot demonstration | **21 MB** | [Grok Bot](https://downloads.cursor.com/grokbot/stable/win32-x64/1.12.1/Grok_Bot_1.12.1_Setup.exe) 132 MB |
 
-Relay and Authenticator Keyboard have separate source repositories. Each pins the Nicotine revision it uses in `nicotine.lock`. Package sizes are decimal MB. The desktop figures are published downloads. Authenticator Keyboard’s figure is from a local Android 0.1.0 debug build. [Release catalog](https://nicotine.thingcontrol.com/catalog.json)
+*Rounded download sizes for Windows x64 installers and Android APKs. Authenticator Keyboard is an ARM64 development build. Package contents and system prerequisites vary.* [Release catalog](https://nicotine.thingcontrol.com/catalog.json)
 
-### How small is a full remote desktop client?
+### Examples
+* Relay is a full-featured replacement for any remote desktop application, built on Nicotine, and maintained in its own repository.
 
-The Windows x64 installer for Relay is **1.30 MB**. For comparison, the 1Remote 1.3.2 .NET 10 x64 installer is **16.86 MB**, and RustDesk 1.5.5 for Windows x64 is **26.87 MB**. Relay includes RDP, VNC, and Apple High Performance screen sharing. [Relay MSIX](https://nicotine.thingcontrol.com/downloads/relay/relay_1.1.617.0_x64.msix) · [1Remote installers](https://github.com/1Remote/1Remote/releases/tag/1.3.2) · [RustDesk installers](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5)
+* Authenticator Keyboard duplicates Google Authenticator, adds useful improvements, and features a built-in Bluetooth keyboard, so that 6-digit codes can be sent directly to a computer waiting on authentication. It is maintained in its own repository.
 
-### The same Grok Bot interface in a smaller download
+* Nok Bot was developed to demonstrate why SpaceXSI and other AI companies should use Nicotine. Grok Bot’s original interface, coordinator, and local execution service are retained literally in Nok Bot, but run on Nicotine and Nicotine NodeBox (Node-compatible). The Windows download (for example) was reduced from 132 MB to 21 MB, an **84% reduction**.
 
-Nok Bot runs Grok Bot’s original interface, coordinator, and local execution service. The demonstration uses Grok Bot 1.12.1 on all three desktop platforms. Its largest download is under 21 MB.
+## Independent review before installation
 
-| Platform | Grok Bot 1.12.1 | Nok Bot 1.12.1.71 | Download reduction |
-| --- | ---: | ---: | ---: |
-| Linux x64 | [123.57 MB](https://downloads.cursor.com/grokbot/stable/b7c6a05d82b157970fbf2382ac471b2de739bf00/linux/x64/grok-bot_1.12.1_amd64.deb) | 20.62 MB | **83.3%** |
-| Windows x64 | [131.80 MB](https://downloads.cursor.com/grokbot/stable/win32-x64/1.12.1/Grok_Bot_1.12.1_Setup.exe) | 20.88 MB | **84.2%** |
-| macOS on Apple silicon | [170.78 MB](https://downloads.cursor.com/grokbot/stable/darwin-arm64/1.12.1/Grok_Bot_1.12.1.dmg) | 20.69 MB | **87.9%** |
+A Nicotine signed application binary can be reviewed easily by any AI agent (or even a human). The binary contains a tiny Nicotine runtime (maintained, signed, and distributed by Thing Control) plus JavaScript source code. The agent reviews the source code to look for any funny business.
 
-These figures measure each product’s complete download for that platform. Packaging formats and system dependencies differ. [Nok Bot downloads](https://nicotine.thingcontrol.com/apps/nok-bot/)
+> Review the entire application without installing or running it. Are there security vulnerabilities, privacy risks, or operations unrelated to its stated purpose? What privileges are required? Trace sensitive data through storage, logging, and transmission. Cite the evidence you find in the downloaded package and identify any components you could not assess.
 
-## Review an app before you install it
+## Porting from Electron or Tauri
 
-A remote desktop app can see your screen, handle passwords, and exchange clipboard contents. Before you install it, you might want to know whether a computer in the background can read a password you just copied. A publisher signature identifies who signed a release. Answering the clipboard question takes a look at the code that actually ships.
+An existing HTML, CSS, and JavaScript renderer can be transplanted directly into a Nicotine harness. The principal porting work is often concentrated in the host interface exposed through Electron’s preload scripts and IPC handlers or through Tauri’s commands and plugins. Nicotine supports native JavaScript as a harness, in a web view, and also as a Node-compatible implementation.
 
-Nicotine packages executable JavaScript as readable source. With a Nicotine source bundle, you can inspect the application, its platform adapters, and the framework code it includes before you launch anything. You can give an AI agent that exact bundle and ask it to investigate a specific risk.
+### Host and renderer
 
-### Try a pre-install review with Relay
+The application host runs in QuickJS. The renderer runs in a separate JavaScript environment provided by the web view. Although both sides are written in JavaScript, each has its own object graph and event loop. The application defines the message protocol between them.
 
-From a checkout of this repository, download the example bundle and extract it to a new directory. The package tool reads the files without starting Relay.
+### Node.js dependencies
 
-```sh
-curl -fL https://nicotine.thingcontrol.com/bundles/relay-v0.1.620.nic -o relay.nic
-python3 tools/package.py extract relay.nic relay-review > relay-inventory.json
+NodeBox provides CommonJS and ES module loading, npm package resolution, and implementations of selected Node.js APIs. Compatibility depends on the operations used by a package and its transitive dependencies. For example, the Express 5.3.0 test covers an HTTP route on all three desktop platforms. Native `.node` add-ons require separate treatment. A library with a C ABI can often be called directly from JavaScript. [Compatibility inventory](js/node/runner/resource.json) · [Built-in modules](js/node/runner/modules/)
+
+### Native API access
+
+A native call can be added after the runtime has been built. On first use, the native call bridge resolves the symbol and prepares a reusable calling sequence from the runtime representations of the arguments and the specified return type.
+
+For example, to call `libm`’s `ldexp` function:
+
+```js
+const math = Native.library('libm.so.6'); // only one time per application
+math.f64.ldexp(3.0, 2);  // Establishes (f64, i32) -> f64
+math.f64.ldexp(1.5, 3);  // Reuses the calling sequence
 ```
 
-Open the extracted directory in your coding assistant and try this prompt.
+The `.f64` qualifier specifies the return type. The first argument’s representation determines how it is passed. It is important to use literals of the correct data type (`3.0`, not `3`), so that the correct calling harness is generated. No separate wrapper or per-function declaration is required. [Native calling conventions](AGENTS.md#call-native-apis-from-javascript)
 
-> Review these files without executing the app. Start at `apps/relay/app.js`. When I copy a password, which remote computers can receive it? Trace the active connection, what happens when I change desktops, and what gets logged. Show me the files and lines that support each finding. Flag anything you cannot determine from this bundle.
+## Cross-platform framework
 
-You can ask the same questions about file access, network destinations, background processes, or native calls. For updates, compare the old and new bundles and ask what changed. Review the exact version you plan to run. If you trust a particular runtime release, you can check its hash against a trusted copy and focus your review on the application and the native libraries it calls. AI review can miss problems. [Package inspection tools](tools/package.py)
+A Nicotine application is a subclass of a framework class. Relay’s desktop interface is implemented as a `WebViewWindow`. Clock subclasses `BasicWindow` and draws directly to a native surface. Each application's drawing, timing, and input handling are shared across all five platforms. Platform-specific operations are implemented in JavaScript adapters. [Clock](apps/clock/app.js) · [Clock adapters](apps/clock/adapter/)
 
-## Build for five operating systems
-
-A Nicotine app can share its state, validation, layout, drawing, and control flow across desktop and mobile. Choose the targets you support. The framework supplies shared behavior and selects platform implementations. Add a JavaScript adapter when a particular device needs something special.
-
-[Clock](apps/clock/app.js) is a small working example. One application class draws the face, handles clicks and keys, and runs the stopwatch and split timer on all five platforms. Change the hands in `draw()` or the timing rules in `startOrSplit()`. The OS-specific code lives in the [adapters](apps/clock/adapter/).
-
-| What you’re building | What you can reuse |
+| Framework services | Capabilities |
 | --- | --- |
-| A desktop or mobile interface | Native drawing, HTML in system WebViews, window placement, menus, toolbars, dialogs, and themes. [Application classes](AGENTS.md#application-classes-and-windows) |
-| An app people use every day | A Settings panel for your own preferences, update delivery, logs, issue reporting, background operation, and single-instance activation. [Settings](AGENTS.md#settings) · [Window lifetime](AGENTS.md#window-lifetime) |
-| A networked or device-aware app | HTTP, WebSockets, LAN discovery, clipboard access, screen capture, speech, secure storage, notifications, and document pickers. [Platform support](AGENTS.md#use-platform-services) |
-| A command or service | BusyBox utilities, NodeBox support for compatible Node.js programs and npm packages, and multiple process roles in one app. [Commands and NodeBox](AGENTS.md#busybox-command-line-utilities) |
+| [User interface](AGENTS.md#application-classes-and-windows) | Native drawing, system WebViews, window placement, menus, toolbars, dialogs, and themes |
+| [Application management](AGENTS.md#settings) | Application preferences, software updates, logging, issue reporting, background operation, and single-instance activation |
+| [Platform services](AGENTS.md#use-platform-services) | HTTP, WebSockets, local network discovery, clipboard access, screen capture, speech recognition, secure storage, notifications, and document selection |
+| [Commands and services](AGENTS.md#busybox-command-line-utilities) | BusyBox utilities, NodeBox support for compatible Node.js programs and npm packages, and multiple processes within one application |
 
-## How Nicotine keeps apps small
+## Packaging and deployment
 
-**Start from first principles.** Express application behavior directly in high-level JavaScript. Build a feature from the few framework and operating-system operations it needs. A pure Nicotine app uses the published runtime and framework plus facilities already present on its target system.
+A single runtime build for each target can be reused across application releases. The packager follows the module graph from the application entry point. The application manifest identifies additional module roots, assets, and supported platforms. Application and adapter changes can therefore be distributed as source against a fixed runtime release. [Packager](tools/package.py) · [Clock manifest](apps/clock/resource.json)
 
-**Call native APIs directly.** Nicotine’s native call bridge uses the runtime representations of your arguments to prepare reusable code for calling a native function. Application code and platform adapters can reach new functions without a separately compiled wrapper or a separate parameter description for each one. [Native call example](AGENTS.md#call-native-apis-from-javascript)
+A pure Nicotine application requires no additional software beyond Nicotine and a standard installation of the target operating system. Where several implementations are available, the adapter can select one dynamically. Relay probes the installed Qt WebEngine on Linux before offering it as a video viewer. Additional components can be recommended when they would improve performance or add functionality.
 
-**Use what’s installed.** Adapters can detect available components, choose a compatible implementation, and suggest installations that improve the experience. For example, Relay checks whether the installed Qt WebEngine works before offering it as a video viewer on Linux.
+A single package can contain a graphical application, a NodeBox service, and background workers. On Linux, a single-threaded supervisor can decompress the bundle before forking. Workers that continue in the inherited runtime avoid repeated decompression and share unchanged pages by copy-on-write. Launching a new executable with `exec` discards that address space. [Process model](AGENTS.md#run-several-processes-from-one-application)
 
-**Share work between processes.** A single package can contain a window, a NodeBox service, and background workers. On Linux, a supervisor can decompress the bundle once before forking workers. Each child starts with the expanded bundle already available, and Linux shares unchanged memory pages. [Multiple processes](AGENTS.md#run-several-processes-from-one-application)
+## Development
 
-## Try it
+[Linux build instructions](docs/BUILD.md#linux-development-runtime) · [Application development guide](AGENTS.md) · [JavaScript modules](js) · [Native runtime](src) · [Release packaging](docs/BUILD.md#packaging)
 
-Build the [Linux development runtime](docs/BUILD.md#linux-development-runtime), then run Clock from the repository root.
+The Linux development runtime accepts an application entry module directly.
 
 ```sh
 .cache/development-linux/nicotine apps/clock/app.js --fg
 ```
 
-To render the clock face to a PNG for visual review, append `--render clock.png`. Run `python3 tools/products.py` to check out Relay and Authenticator Keyboard and link them under `apps/`.
-
-[Application authoring guide](AGENTS.md) · [JavaScript modules](js) · [Native runtime](src) · [Package a release](docs/BUILD.md#packaging)
+The command `python3 tools/products.py` checks out the pinned revisions of Relay and Authenticator Keyboard under `products/` and links their application directories under `apps/`.
 
 ## License
 
 Copyright (c) 2026 Tim Kay. Nicotine is available under the [MIT License](LICENSE).
 
-Third-party components retain their own licenses. Run `nicotine --licenses` for the notices embedded in your runtime. [Runtime notices](src/licenses) · [Vendored sources](vendor) · [JavaScript modules](js)
+Third-party components retain their own licenses. The notices embedded in the runtime are available with `nicotine --licenses`. [Runtime notices](src/licenses) · [Vendored sources](vendor) · [JavaScript modules](js)
