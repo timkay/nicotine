@@ -4,8 +4,7 @@
     "password-cipher.js",
     "backup-document.js",
     "keyboard-sender.js",
-    "AndroidManifest.xml",
-    "qr/LICENSE-MIT"
+    "AndroidManifest.xml"
   ],
   "android_manifests": [
     "AndroidManifest.xml"

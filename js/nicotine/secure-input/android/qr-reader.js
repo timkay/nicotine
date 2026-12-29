@@ -1,4 +1,4 @@
-import {decodeQR} from './qr/decode.js';
+import {decodeQR} from '../qr/decode.js';
 import {decodeStrictUTF8} from '../../../utf8.js';
 
 // Both Android camera previews and still images supply a single brightness plane.
