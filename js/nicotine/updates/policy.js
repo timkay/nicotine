@@ -58,10 +58,11 @@ export function validStoreURL(channel, url, packageName = '') {
   return false;
 }
 export function storeStatus(app, channel, currentVersion, packageName = '') {
-  // Play eligibility is specific to the device and account.
-  if (channel === 'google-play') return {known:false, release:null};
+  // Never infer Play availability from APK downloads or testing tracks.
   const item = app.store_updates?.[channel];
   if (!item || item.track !== 'production' || item.rollout !== 'complete') return {known:false, release:null};
+  if (channel === 'google-play' && (!item.verified_at || !validStoreURL(channel, item.url, packageName)))
+    return {known:false, release:null};
   return storeRelease(channel, currentVersion, packageName, item.version, item.url);
 }
 function storeRelease(channel, currentVersion, packageName, version, url) {

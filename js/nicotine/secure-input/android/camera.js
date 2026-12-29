@@ -7,7 +7,7 @@ const view = type('android/view/View');
 const cameraType = type('android/hardware/Camera');
 
 // Camera preview stays in a native SurfaceView. The app's WebView draws the
-// controls above it, and ZXing decodes frames on a separate JS worker.
+// controls above it, and the QR decoder runs on a separate JS worker.
 export class CameraScanner {
   constructor(adapter, done) {
     this.adapter = adapter; this.host = Java.host; this.done = done;

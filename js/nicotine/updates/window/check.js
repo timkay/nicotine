@@ -5,7 +5,7 @@ import { updateCatalog } from '../policy.js';
 import { selectUpdate } from '../selection.js';
 import { fullApp } from '../full-app.js';
 
-// The window polls either a store task or a bounded manifest fetch.
+// The window polls a bounded manifest fetch.
 export class UpdateCheck {
   constructor(store, channel) {
     this.store = store;
@@ -13,23 +13,12 @@ export class UpdateCheck {
     this.started = Date.now();
     this.sequence = store.beginAvailability();
     this.done = false;
-    if (channel?.channel === 'google-play') {
-      this.request = channel.startCheck();
-    } else {
-      this.source = updateCatalog(store.metadata);
-      this.request = new AsyncFetch(this.source);
-    }
+    this.source = updateCatalog(store.metadata);
+    this.request = new AsyncFetch(this.source);
   }
   poll() {
     if (this.done) return;
     try {
-      if (this.channel?.channel === 'google-play') {
-        const offer = this.request.poll();
-        if (offer === undefined) return;
-        this.playOffer = offer;
-        this.finish(null);
-        return;
-      }
       this.request.poll();
       if (!this.request.done) return;
       if (this.request.error) throw this.request.error;
@@ -51,7 +40,7 @@ export class UpdateCheck {
   finish(error, detail = {}) {
     if (this.done) return;
     this.done = true;
-    if (error || this.channel?.channel === 'google-play') this.request.cancel();
+    if (error) this.request.cancel();
     try {
       this.store.publishCheckResult({finished:Date.now(), error:error?.message || null, ...detail}, this.sequence);
     } catch (resultError) { this.resultError = resultError; }

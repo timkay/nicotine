@@ -4,25 +4,14 @@
     "password-cipher.js",
     "backup-document.js",
     "keyboard-sender.js",
-    "qr-image.js",
-    "qr-camera.js",
-    "AndroidManifest.xml"
+    "AndroidManifest.xml",
+    "qr/LICENSE-MIT"
   ],
   "android_manifests": [
     "AndroidManifest.xml"
   ],
-  "android_artifacts": [
-    {
-      "name": "zxing-core-3.5.3.jar",
-      "url": "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar",
-      "sha256": "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82",
-      "kind": "jar"
-    },
-    {
-      "name": "zxing-core-3.5.3-sources.jar",
-      "url": "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3-sources.jar",
-      "sha256": "f983454400d73652ad5236413ba7eba48072e042982a84b10e1468506f4b28ae",
-      "kind": "source"
-    }
+  "modules": [
+    "qr-camera.js",
+    "qr-image.js"
   ]
 }

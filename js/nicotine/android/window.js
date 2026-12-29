@@ -167,8 +167,13 @@ export class AndroidWindowAdapter {
   openURL(url) {
     const uri = Java.type('android/net/Uri').staticMethod('parse', '(Ljava/lang/String;)Landroid/net/Uri;')(url);
     const intent = Java.type('android/content/Intent').constructor('(Ljava/lang/String;Landroid/net/Uri;)V')('android.intent.action.VIEW', uri);
-    try { activityType.method('startActivity', '(Landroid/content/Intent;)V')(this.activity, intent); }
-    finally { Java.release(intent); Java.release(uri); }
+    try {
+      if (url.startsWith('https://play.google.com/store/apps/details?id=')) {
+        const target = Java.type('android/content/Intent').method('setPackage', '(Ljava/lang/String;)Landroid/content/Intent;');
+        Java.release(target(intent, 'com.android.vending'));
+      }
+      activityType.method('startActivity', '(Landroid/content/Intent;)V')(this.activity, intent);
+    } finally { Java.release(intent); Java.release(uri); }
   }
   showAbout(app = this.app) {
     if (this.aboutDialog) {

@@ -387,7 +387,12 @@ def build(args):
     extras = ['--extra-packages', ':'.join(extra_packages)] if extra_packages else []
     run(tools / 'aapt2', 'link', '--auto-add-overlay', '-I', android_jar, '--manifest', manifest,
         '-A', assets, '--java', generated, '-o', linked, *extras, *resources)
-    java_sources += sorted(generated.rglob('*.java'))
+    # The standard host resolves resources through Android. Exclude unused
+    # package-specific R classes so its DEX is identical across applications.
+    host = ROOT / 'js/nicotine/android/java/org/nicotine/android'
+    host_sources = {host / name for name in ('HostActivity.java', 'CanvasView.java', 'PageBridge.java', 'PageClient.java')}
+    if dependency_jars or set(java_sources[1:]) != host_sources:
+        java_sources += sorted(generated.rglob('*.java'))
     run(args.java / 'bin/javac', '-source', '8', '-target', '8', '-bootclasspath', str(android_jar) + os.pathsep + str(tools / 'core-lambda-stubs.jar'),
         '-classpath', os.pathsep.join(str(jar) for jar in dependency_jars) or str(classes),
         '-d', classes, *java_sources)

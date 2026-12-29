@@ -35,9 +35,6 @@ export class AppUpdates {
     this.process.poll();
     this.updateCheck?.poll();
     if (this.updateCheck?.done) {
-      // A Play offer belongs to the current installation and account. Never
-      // restore it from the website or a previous launch's availability file.
-      this.playOffer = this.updateCheck.playOffer;
       this.checkError = this.updateCheck.resultError?.message || '';
       this.updateCheck = null;
       this.backgroundCheck = false;
@@ -88,11 +85,8 @@ export class AppUpdates {
         compareVersions(fullRelease.version, this.store.metadata.version) === 1) &&
         [0, 1].includes(compareVersions(fullRelease.version, this.store.metadata.version))) this.available = fullRelease;
     const storeChannel = this.storeChannel;
-    if (storeChannel?.channel === 'google-play') {
-      if (this.playOffer?.packageName === storeChannel.packageName &&
-          validStoreURL('google-play', this.playOffer.url, storeChannel.packageName))
-        this.available = this.playOffer;
-    } else if (available?.release?.kind === 'store' && storeChannel?.channel === available.release.channel &&
+    if (available?.release?.kind === 'store' && storeChannel?.channel === available.release.channel &&
+        (storeChannel.channel !== 'google-play' || available.release.packageName === storeChannel.packageName) &&
         validStoreURL(available.release.channel, available.release.url, available.release.packageName) &&
         compareVersions(available.release.version, this.store.metadata.version) === 1)
       this.available = available.release;
@@ -328,6 +322,13 @@ export class AppUpdates {
       this.checkedHash = null;
       this.check(true, true, true);
     } else if (action === 'update-now') {
+      const channel = this.storeChannel;
+      if (channel?.channel === 'google-play') {
+        if (!validStoreURL('google-play', channel.url, channel.packageName))
+          throw Error('Invalid Google Play listing.');
+        openURL(channel.url, this.app);
+        return true;
+      }
       const state = this.state;
       if (!state.version) return true;
       if (['store','website'].includes(this.available?.kind)) {

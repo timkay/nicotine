@@ -15,12 +15,26 @@ Implement the behavior specific to the app in the subclass.
 
 ## What makes an application pure Nicotine
 
-A pure Nicotine application runs with standard Nicotine and the facilities
-present on a fresh installation of each supported operating system. The
-application supplies readable JavaScript and assets such as HTML, CSS, images,
-and fonts. The runtime executes the JavaScript and provides the native bridge.
-The framework supplies reusable JavaScript services. The OS supplies the native
-functions those services and the application’s adapters call.
+**The fixed Nicotine runtime is the only compiled code a Nicotine application
+may distribute.** Write all other executable code in compact, reviewable
+JavaScript. This includes the bootstrap, framework, platform adapters,
+application, workers, and every direct and transitive dependency.
+
+Use the native bridge to call facilities supplied by the operating system.
+When a facility is missing, implement the required behavior in JavaScript or
+use a reviewable JavaScript dependency. Keep the runtime small, generic, and
+identical across applications for a given platform and runtime release.
+Moving a library into the framework or host, or shipping its source alongside
+the binary, does not satisfy this requirement.
+
+An independent AI agent should be able to review the entire application
+from the downloaded package before installation or execution. Preserve the
+source the runtime executes. Keep the implementation small enough to fit in
+a single AI context window by limiting dependencies and implementing features
+directly from framework and OS primitives.
+
+A pure Nicotine application runs on a fresh installation of each supported
+operating system with the published Nicotine runtime and framework.
 
 For example, a JavaScript adapter can use the bridge to call AppKit on macOS.
 AppKit ships with macOS, so the application is still pure Nicotine. A feature
@@ -163,7 +177,10 @@ stable identifier and configure `update_catalog` when supplying a custom
 catalog. Setting it to `false` disables updates. The framework selects the
 update mechanism for the installed distribution. Store offers open a listing,
 a direct macOS package opens Installer, and eligible direct Android builds
-can open a website download. Exercise the path for the channel you ship.
+can open a website download. For Play installations, publish a verified
+production record after rollout completes. The catalog cannot establish
+account-specific eligibility. The Play listing is available for manual checks.
+Exercise the path for the channel you ship.
 [Theme roles](js/nicotine/theme/model.js) · [WebView theme variables](js/nicotine/theme/webview/page.js) · [Update policy](js/nicotine/updates/policy.js) · [Update controller](js/nicotine/updates/window/controller.js)
 
 #### Logs and reporting
@@ -242,7 +259,7 @@ scripts.
 | Binary and text I/O | Read incomplete records across buffer boundaries with [ChunkReader](js/chunk-reader.js) or [UTF8Lines](js/utf8-lines.js). Use the shared [UTF-8 codec](js/utf8.js), [Base64 helpers](js/base64.js), or [streaming tar reader](js/command-line/lib/tar-reader.js) for the corresponding format. |
 | Hashing, randomness, and signing | Use the [streaming SHA-256 and SHA-512 digests](js/sha2/stream.js) and [system random bytes](js/secure-random/random.js). The bundled [TweetNaCl module](js/tweetnacl/README.md) takes an explicitly configured random source for operations that require one. |
 | Compute | To accelerate one workload, give [prepareCompute](js/compute/README.md) the implementations to try in priority order. A desktop app can try installed JavaScriptCore and supply QuickJS as its fallback. Windows requires an explicit JavaScriptCore DLL path. |
-| Speech recognition | The [Android speech adapter](js/speech/android/README.md) requires microphone permission and the [Vosk provider and model](js/vosk/README.md) in the host APK. The [iOS adapter](js/speech/ios/README.md) uses Apple’s on-device English recognition. Both deliver recognition events for the app to interpret. |
+| Speech recognition | The existing [Android speech adapter](js/speech/android/README.md) bundles a compiled [Vosk provider](js/vosk/README.md). For pure Nicotine builds, use an OS speech service or a JavaScript implementation. The [iOS adapter](js/speech/ios/README.md) uses Apple’s on-device English recognition. Both deliver recognition events for the app to interpret. |
 | Java integration | In a host with a Java VM, use [JNI bindings](js/jni/README.md) for Java classes, methods, fields, arrays, and listener callbacks. |
 | App catalogs and pickers | [Catalog functions](js/app-catalog/catalog.js) parse catalog entries and filter for the target platform. [AppPicker](js/app-picker/picker.js) provides a list or grid and saves the chosen view on Linux, macOS, Windows, and iOS. |
 
@@ -306,8 +323,8 @@ For a downloadable mobile app, distinguish the JavaScript shipped in its bundle 
 | --- | --- |
 | Android preferences, activities and workers | Use `SharedPreferences` for named, app-private preferences. Component helpers start declared Android activities and foreground services. For a bounded background calculation, create a `Worker` with a bundled entry module and poll for its JSON result. UI calls stay on the Activity thread. [Preferences](js/nicotine/android/preferences.js) · [Components](js/nicotine/android/components.js) · [Worker lifecycle](js/nicotine/android/README.md) |
 | iOS document access | Use `DocumentPicker.pick(folder)` for a user-selected file or folder. It retains a security-scoped grant, saves a bookmark for reopening and provides coordinated reads. Call `close()` when finished. [Document picker](js/nicotine/ios/document-picker.js) |
-| Mobile authentication and secure input | Extend `SecureInputWindow` and supply the app’s input options and event handlers. Android adapters provide device authentication, a Keystore-backed vault, QR scanning, document backup and Bluetooth HID keyboard output. Include the component manifest and ZXing dependency for Android QR decoding, and request the relevant camera or Bluetooth permissions. iOS provides a Keychain vault, QR image decoding and clipboard output. Check `device.supportsKeyboard` before offering HID output. [Window interface](js/nicotine/secure-input/window.js) · [Android components](js/nicotine/secure-input/android/) · [iOS components](js/nicotine/secure-input/ios/) |
-| Android notifications and push | Use `Notifications` to obtain the device token, show a notification or retrieve the peer selected by a tap. Include the notification component in the host APK. FCM registration requires Google Play services and a matching Firebase client configuration at build time. Android 13 and later require notification permission. [API](js/nicotine/notifications/android.js) · [Host requirements](js/nicotine/notifications/README.md) |
+| Mobile authentication and secure input | Extend `SecureInputWindow` and supply the app’s input options and event handlers. Android adapters provide device authentication, a Keystore-backed vault, QR scanning, document backup and Bluetooth HID keyboard output. Request the relevant camera or Bluetooth permissions. The Android QR adapter decodes camera frames and saved images in JavaScript. iOS provides a Keychain vault, QR image decoding and clipboard output. Check `device.supportsKeyboard` before offering HID output. [Window interface](js/nicotine/secure-input/window.js) · [Android components](js/nicotine/secure-input/android/) · [iOS components](js/nicotine/secure-input/ios/) |
+| Android notifications and push | Use `Notifications` to obtain the device token, show a notification or retrieve the peer selected by a tap. Check the notification component’s compiled dependencies before including it. FCM registration requires Google Play services and a matching Firebase client configuration at build time. Android 13 and later require notification permission. [API](js/nicotine/notifications/android.js) · [Host requirements](js/nicotine/notifications/README.md) |
 
 ## Call native APIs from JavaScript
 
@@ -417,15 +434,17 @@ Package the application’s JavaScript, selected adapters, assets, and readable
 JavaScript dependencies with the release runtime for each target. Preserve
 module paths and executable source so a reviewer can follow application
 behavior from its entry point through its files, network requests, process
-launches, and native calls. Avoid minification, obfuscation, and encoded
-executable payloads. Validate input where it enters the application and
+launches, and native calls. Do not minify, obfuscate, or conceal executable
+source in encoded payloads. Validate input where it enters the application and
 keep credentials out of source, logs, and packages.
 
-Keep the implementation small enough for a human or AI reviewer to follow a
-whole feature from input to external effect. Prefer a direct implementation
-from a few framework or OS primitives when it avoids shipping layers of
-dependencies. Keep the published source readable. A reviewer should be able
-to inspect the packaged source before running the application.
+Verify the final distribution, including nested packages. Match the runtime
+components against trusted hashes for the platform release. Inspect everything
+else, including Android DEX classes, native libraries, helpers, WebAssembly,
+and embedded scripts. Reject builds containing executable code outside the
+verified runtime unless it is readable JavaScript source. Report any component
+that cannot be verified. HTML, CSS, images, fonts, and other data are allowed.
+Scripts embedded in assets follow the same rule.
 
 Pin the Nicotine revision the product was built against. Relay records it
 in `nicotine.lock`. In the app’s `resource.json`, declare its `identifier`,
