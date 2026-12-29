@@ -1,7 +1,7 @@
 {
   "title": "Node-compatible JavaScript runner",
   "description": "Shared package resolution, Node builtins, npm loading and console execution.",
-  "assets": ["../../package.json"],
+  "assets": ["../../package.json", "modules/*.cjs"],
   "npm_packages": [
     {
       "name": "aedes",

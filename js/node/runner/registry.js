@@ -1,15 +1,26 @@
 import { moduleFilename } from '../../module-path.js';
 
-const NAMES = ['assert', 'async_hooks', 'buffer', 'child_process', 'constants', 'crypto', 'dgram', 'diagnostics_channel', 'dns', 'events', 'fs', 'http', 'http2', 'https', 'module', 'net', 'os', 'path', 'process', 'querystring', 'readline', 'sqlite', 'stream', 'string_decoder', 'timers', 'tls', 'tty', 'url', 'util', 'worker_threads', 'zlib'];
+const NAMES = ['async_hooks', 'buffer', 'crypto', 'dgram', 'dns', 'events', 'http', 'https', 'module', 'net', 'os', 'path', 'process', 'querystring', 'stream', 'string_decoder', 'timers', 'tls', 'url', 'util', 'zlib'];
 
 const modules = moduleFilename(import.meta).replace(/[^/\\]*$/, 'modules/');
 export const BUILTIN_FILES = Object.fromEntries(NAMES.map(name =>
   [name, modules + name + '.js']));
-BUILTIN_FILES['fs/promises'] = modules + 'fs-promises.js';
-BUILTIN_FILES['timers/promises'] = modules + 'timers-promises.js';
 BUILTIN_FILES['dns/promises'] = modules + 'dns-promises.js';
-BUILTIN_FILES['assert/strict'] = modules + 'assert.js';
-BUILTIN_FILES.perf_hooks = modules + 'perf_hooks.js';
+
+// These implementations use the same synchronous cache as application CommonJS.
+const commonJS = [
+  'assert', 'child_process', 'constants', 'diagnostics_channel', 'fs', 'fs/promises', 'http2',
+  'perf_hooks', 'readline', 'sqlite', 'timers/promises', 'tty', 'worker_threads',
+];
+
+// Keep internal files distinct from user, npm and URL module paths.
+export const builtinSources = new Map();
+for (const name of commonJS) {
+  const id = 'node:' + name;
+  BUILTIN_FILES[name] = 'nicotine-cjs:' + id;
+  builtinSources.set(id, modules + name.replace('/', '-') + '.cjs');
+}
+BUILTIN_FILES['assert/strict'] = BUILTIN_FILES.assert;
 
 const values = new Map();
 

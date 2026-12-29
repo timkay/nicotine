@@ -1,6 +1,6 @@
-import * as timers from './timers.js';
-import { NodeError } from '../../errors.js';
-import { register } from '../registry.js';
+'use strict';
+const timers = require('node:timers');
+const { NodeError } = require('../../errors.js');
 
 function settings(options) {
   if (options === null || typeof options !== 'object')
@@ -38,17 +38,17 @@ function once(schedule, cancel, value, options) {
   });
 }
 
-export function setTimeout(delay = 1, value, options = {}) {
+function setTimeout(delay = 1, value, options = {}) {
   return once(callback => timers.setTimeout(callback, delay), timers.clearTimeout, value, options);
 }
 
-export function setImmediate(value, options = {}) {
+function setImmediate(value, options = {}) {
   return once(callback => timers.setImmediate(callback), timers.clearImmediate, value, options);
 }
 
 // Own cleanup in return() rather than relying on asynchronous generator
 // finalization: callers must release the interval before leaving for-await.
-export function setInterval(delay = 1, value, options = {}) {
+function setInterval(delay = 1, value, options = {}) {
   let started = false, closed = false, failure, timer, signal;
   let available = 0;
   const waiting = [];
@@ -106,11 +106,9 @@ export function setInterval(delay = 1, value, options = {}) {
   };
 }
 
-export const scheduler = {
+const scheduler = {
   wait(delay, options) { return setTimeout(delay, undefined, options); },
   yield() { return setImmediate(); },
 };
 
-const api = {setTimeout, setImmediate, setInterval, scheduler};
-export default api;
-register('timers/promises', api);
+module.exports = {setTimeout, setImmediate, setInterval, scheduler};

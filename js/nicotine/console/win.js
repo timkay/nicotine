@@ -138,14 +138,14 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     return true;
   }
 
-  dotDirectoriesExist(path) {
+  dotDirectoriesExist(path, label = path) {
     // Win32 can remove "." and ".." before checking their directory prefixes.
     for (const match of path.matchAll(/(?:^|[\\/])\.\.?(?=[\\/]|$)/g)) {
       const prefix = path.slice(0, match.index).replace(/[\\/]+$/, '');
       if (!prefix || /^[A-Za-z]:$/.test(prefix)) continue;
       const info = this.metadata(prefix, true, true, prefix, {onlyMissing: true});
       if (!info) return false;
-      if (!info.directory) throw Error('Not a directory: ' + prefix);
+      if (!info.directory) throw Error(label + ': Not a directory');
     }
     return true;
   }
@@ -430,20 +430,21 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     return names;
   }
 
-  realpath(path) {
+  realpath(path, label = path) {
+    if (!this.dotDirectoriesExist(path, label)) throw Error(label + ': No such file or directory');
     const handle = this.kernel.ptr.CreateFileW(wide(path), 0, 7, null, 3, 0x02000000, null);
     if (Native.address(handle) === 0xffffffffffffffffn) {
       const status = this.kernel.GetLastError();
-      const error = Error('Cannot resolve path: ' + path);
+      const error = Error('Cannot resolve path: ' + label);
       if (status === 1921) error.code = 'ELOOP'; // ERROR_CANT_RESOLVE_FILENAME
       throw error;
     }
     try {
       const size = this.kernel.u32.GetFinalPathNameByHandleW(handle, null, 0, 0);
-      if (!size) throw Error('Cannot resolve path: ' + path);
+      if (!size) throw Error('Cannot resolve path: ' + label);
       const buffer = new ArrayBuffer((size + 1) * 2);
       const length = this.kernel.u32.GetFinalPathNameByHandleW(handle, buffer, size + 1, 0);
-      if (!length || length > size) throw Error('Cannot resolve path: ' + path);
+      if (!length || length > size) throw Error('Cannot resolve path: ' + label);
       const result = wideText(buffer);
       // Keep ordinary DOS/UNC paths convenient for subsequent command operands.
       return result.startsWith('\\\\?\\UNC\\') ? '\\\\' + result.slice(8) : result.replace(/^\\\\\?\\/, '');

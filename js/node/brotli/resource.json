@@ -1,1 +1,1 @@
-{"title":"Google Brotli JavaScript decoder","assets":["LICENSE","PROVENANCE.md"]}
+{"title":"Google Brotli JavaScript decoder","assets":["decode.cjs","dictionary.zlib","LICENSE","PROVENANCE.md"]}

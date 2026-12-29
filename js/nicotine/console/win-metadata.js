@@ -30,6 +30,7 @@ export class WindowsMetadata extends ConsoleMetadata {
 
   readlink(path) {
     const io = this.io;
+    if (!io.dotDirectoriesExist(path)) throw Error(path + ': No such file or directory');
     const handle = io.kernel.ptr.CreateFileW(wide(path), 0, 7, null, 3, 0x02200000, null);
     if (Native.address(handle) === 0xffffffffffffffffn) throw Error('Cannot open link: ' + path);
     const buffer = new ArrayBuffer(16384), actual = new Uint32Array(1);

@@ -1,9 +1,9 @@
-import { EventEmitter } from '../../events.js';
-import { StringDecoder } from '../../string-decoder.js';
-import { register } from '../registry.js';
+'use strict';
+const { EventEmitter } = require('node:events');
+const { StringDecoder } = require('node:string_decoder');
 
 // Non-terminal line reading. Terminal editing and the promises API are not implemented.
-export class Interface extends EventEmitter {
+class Interface extends EventEmitter {
   constructor(input, output, completer, terminal) {
     super();
     const options = input && input.input ? input : {input, output, completer, terminal};
@@ -57,7 +57,5 @@ export class Interface extends EventEmitter {
     this.emit('close');
   }
 }
-export function createInterface(input, output, completer, terminal) { return new Interface(input, output, completer, terminal); }
-const api = {Interface, createInterface};
-export default api;
-register('readline', api);
+function createInterface(input, output, completer, terminal) { return new Interface(input, output, completer, terminal); }
+module.exports = {Interface, createInterface};

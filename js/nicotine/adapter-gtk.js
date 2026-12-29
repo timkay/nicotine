@@ -136,7 +136,8 @@ export class GtkAdapter extends Adapter {
     };
     // Per-user state stays outside the executable/source package.
     const activeDisplay = gtk.ptr.gtk_widget_get_display(window);
-    const canKeepAbove = app.setWindowBackend(g.str.g_type_name_from_instance(activeDisplay)).alwaysOnTop;
+    const displayType = g.str.g_type_name_from_instance(activeDisplay);
+    const canKeepAbove = app.setWindowBackend(displayType).alwaysOnTop;
     const settingsDir = glib.str.g_get_user_config_dir() + '/nicotine';
     configureStartup(app, app.id, app.title);
     const settingsPath = settingsDir + `/${app.id}-gtk.ini`;
@@ -280,7 +281,9 @@ export class GtkAdapter extends Adapter {
         regionUnion(region, rectangle);
       }
       gtk.gtk_widget_shape_combine_region(window, region);
-      gtk.gtk_widget_input_shape_combine_region(window, region);
+      // X11 already clips input to the bounding shape. GTK scales that shape
+      // for HiDPI, but its separate X11 input mask uses unscaled coordinates.
+      if (displayType !== 'GdkX11Display') gtk.gtk_widget_input_shape_combine_region(window, region);
       regionFree(region);
       shapedWidth = surfaceWidth;
       shapedHeight = surfaceHeight;

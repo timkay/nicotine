@@ -1,12 +1,10 @@
-import { spawn, execFileSync } from './child_process-platform.js';
-import { Buffer } from '../../buffer.js';
-import { NodeError } from '../../errors.js';
-import { register } from '../registry.js';
-import { process } from './process.js';
+'use strict';
+const { spawn, execFileSync } = require('./child_process-platform.js');
+const { Buffer } = require('node:buffer');
+const { NodeError } = require('../../errors.js');
+const process = require('node:process');
 
-export {spawn, execFileSync};
-
-export function fork(modulePath, args, options) {
+function fork(modulePath, args, options) {
   if (!Array.isArray(args)) { options = args || options || {}; args = []; }
   options ||= {};
   if (options.serialization && options.serialization !== 'json') throw new NodeError('ERR_METHOD_NOT_IMPLEMENTED', 'Advanced IPC serialization is not implemented');
@@ -31,7 +29,7 @@ export function fork(modulePath, args, options) {
 }
 
 // Collect the existing child stream API; do not duplicate process creation.
-export function execFile(file, args, options, callback) {
+function execFile(file, args, options, callback) {
   if (typeof args === 'function') { callback = args; args = []; options = {}; }
   else if (!Array.isArray(args)) { callback = options; options = args || {}; args = []; }
   if (typeof options === 'function') { callback = options; options = {}; }
@@ -69,8 +67,6 @@ export function execFile(file, args, options, callback) {
   return child;
 }
 
-export function execSync() { throw new NodeError('ERR_METHOD_NOT_IMPLEMENTED', 'child_process.execSync is not implemented'); }
+function execSync() { throw new NodeError('ERR_METHOD_NOT_IMPLEMENTED', 'child_process.execSync is not implemented'); }
 
-const api = {execFile, execFileSync, spawn, execSync, fork};
-export default api;
-register('child_process', api);
+module.exports = {execFile, execFileSync, spawn, execSync, fork};

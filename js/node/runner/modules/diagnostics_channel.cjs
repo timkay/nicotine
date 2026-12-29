@@ -1,3 +1,4 @@
+'use strict';
 const channels = new Map();
 
 function validName(name) {
@@ -7,7 +8,7 @@ function validListener(listener) {
   if (typeof listener !== 'function') throw new TypeError('Subscriber must be a function');
 }
 
-export class Channel {
+class Channel {
   constructor(name) {
     validName(name);
     this.name = name;
@@ -34,21 +35,20 @@ export class Channel {
   }
 }
 
-export function channel(name) {
+function channel(name) {
   validName(name);
   let result = channels.get(name);
   if (!result) { result = new Channel(name); channels.set(name, result); }
   return result;
 }
-export function hasSubscribers(name) { validName(name); return channels.get(name)?.hasSubscribers || false; }
-export function subscribe(name, listener) { channel(name).subscribe(listener); }
-export function unsubscribe(name, listener) {
+function hasSubscribers(name) { validName(name); return channels.get(name)?.hasSubscribers || false; }
+function subscribe(name, listener) { channel(name).subscribe(listener); }
+function unsubscribe(name, listener) {
   validName(name); validListener(listener);
   return channels.get(name)?.unsubscribe(listener) || false;
 }
 
-
-export class TracingChannel {
+class TracingChannel {
   constructor(nameOrChannels) {
     for (const name of ['start', 'end', 'asyncStart', 'asyncEnd', 'error']) {
       const value = typeof nameOrChannels === 'string'
@@ -94,6 +94,6 @@ export class TracingChannel {
     });
   }
 }
-export function tracingChannel(nameOrChannels) { return new TracingChannel(nameOrChannels); }
+function tracingChannel(nameOrChannels) { return new TracingChannel(nameOrChannels); }
 
-export default {Channel, channel, hasSubscribers, subscribe, unsubscribe, TracingChannel, tracingChannel};
+module.exports = {Channel, channel, hasSubscribers, subscribe, unsubscribe, TracingChannel, tracingChannel};

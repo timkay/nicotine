@@ -1,6 +1,6 @@
-import { register } from '../registry.js';
-import { NodeError } from '../../errors.js';
-import { encodeUTF8, decodeUTF8 } from '../../../utf8.js';
+'use strict';
+const { NodeError } = require('../../errors.js');
+const { encodeUTF8, decodeUTF8 } = require('../../../utf8.js');
 
 let library, memory;
 function api() {
@@ -29,7 +29,7 @@ const cleanup = new FinalizationRegistry(state => {
   for (const stmt of state.statements) api().sqlite3_finalize(stmt);
   if (state.db) api().sqlite3_close_v2(state.db);
 });
-export class DatabaseSync {
+class DatabaseSync {
   constructor(path, options = {}) {
     checkString(path, 'path');
     if (options === null || typeof options !== 'object') throw new TypeError('options must be an object');
@@ -66,7 +66,7 @@ export class DatabaseSync {
     this.state.db = null; cleanup.unregister(this);
   }
 }
-export class StatementSync {
+class StatementSync {
   constructor(database, pointer) { this.database = database; this.pointer = pointer; this.bigints = false; }
   check() {
     if (!this.database.state.statements.has(this.pointer)) {
@@ -161,6 +161,4 @@ export class StatementSync {
   }
   iterate() { return unsupported('StatementSync.iterate'); }
 }
-const sqlite = {DatabaseSync, StatementSync};
-export default sqlite;
-register('sqlite', sqlite);
+module.exports = {DatabaseSync, StatementSync};

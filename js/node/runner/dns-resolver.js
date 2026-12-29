@@ -3,7 +3,7 @@
 import {Buffer} from '../buffer.js';
 import {createSocket} from '../dgram.js';
 import {isIPv4, isIPv6} from '../../network/ip.js';
-import {readFileSync} from './modules/fs.js';
+import { requireBuiltin } from './cjs.js';
 import {setTimeout, clearTimeout} from './modules/timers.js';
 import {randomBytes} from './modules/crypto.js';
 import {systemDnsServers} from '../../network/adapter/adapter.js';
@@ -17,7 +17,7 @@ function dnsError(code, hostname) {
 function systemServers() {
   try {
     if (systemDnsServers) return systemDnsServers();
-    return readFileSync('/etc/resolv.conf', 'utf8').split(/\r?\n/)
+    return requireBuiltin('fs').readFileSync('/etc/resolv.conf', 'utf8').split(/\r?\n/)
       .map(line => /^\s*nameserver\s+(\S+)/.exec(line)?.[1])
       .filter(value => value && (isIPv4(value) || isIPv6(value)));
   } catch { return []; }

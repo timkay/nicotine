@@ -1,17 +1,16 @@
-import { normalizeWin32 } from '../../path-normalize.js';
-import { collectBytes } from '../../../collect-bytes.js';
-import { arrayBuffer, asBytes, decodeText } from '../../data.js';
-import { NodeError } from '../../errors.js';
-import { host } from '../host.js';
-import { fileURLToPath, dirnameWin32 } from '../paths.js';
-import { Buffer, kMaxLength } from '../../buffer.js';
-import { Readable, Writable } from '../../stream.js';
-import { register } from '../registry.js';
-import {Descriptors, openConstants} from '../fs-descriptor/adapter.js';
+'use strict';
+const { normalizeWin32 } = require('../../path-normalize.js');
+const { collectBytes } = require('../../../collect-bytes.js');
+const { arrayBuffer, asBytes, decodeText } = require('../../data.js');
+const { NodeError } = require('../../errors.js');
+const { host } = require('../host.js');
+const { fileURLToPath, dirnameWin32 } = require('../paths.js');
+const { Buffer, kMaxLength } = require('node:buffer');
+const { Readable, Writable } = require('node:stream');
+const {Descriptors, openConstants} = require('../fs-descriptor/adapter.js');
 
 const ERRNO = {4:'EINTR', 6:'ENXIO', 9:'EBADF', 30:'EROFS', 32:'EPIPE', 40:'ELOOP', 62:'ELOOP', 1: 'EPERM', 2: 'ENOENT', 13: 'EACCES', 17: 'EEXIST', 20: 'ENOTDIR', 21: 'EISDIR', 22: 'EINVAL', 28: 'ENOSPC', 39: 'ENOTEMPTY', 41: 'ENOTEMPTY', 66: 'ENOTEMPTY'};
-export const constants = Object.freeze({F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, ...openConstants});
-
+const constants = Object.freeze({F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, ...openConstants});
 
 let descriptorAdapter;
 function descriptors() { return descriptorAdapter ??= new Descriptors(); }
@@ -38,19 +37,19 @@ function fileFlags(flags) {
   if (!Object.hasOwn(values, flags)) throw new NodeError('ERR_INVALID_ARG_VALUE', 'Invalid file flag');
   return values[flags];
 }
-export function openSync(path, flags = 'r', mode = 0o666) {
+function openSync(path, flags = 'r', mode = 0o666) {
   const file = absolute(path);
   const fd = descriptors().open(file, fileFlags(flags), fileMode(mode));
   if (fd < 0) fdFailure('open', file);
   return fd;
 }
-export function closeSync(fd) {
+function closeSync(fd) {
   if (descriptors().close(validFd(fd)) !== 0) fdFailure('close', fd);
 }
-export function fchmodSync(fd, mode) {
+function fchmodSync(fd, mode) {
   if (descriptors().chmod(validFd(fd), fileMode(mode)) !== 0) fdFailure('fchmod', fd);
 }
-export function fstatSync(fd) {
+function fstatSync(fd) {
   const value = descriptors().stat(validFd(fd));
   if (!value) fdFailure('fstat', fd);
   return stats(value);
@@ -73,14 +72,14 @@ function readDescriptor(fd, bytes, position) {
   if (count < 0) fdFailure('read', fd);
   return count;
 }
-export function readSync(fd, buffer, offset = 0, length = buffer.byteLength - offset, position = null) {
+function readSync(fd, buffer, offset = 0, length = buffer.byteLength - offset, position = null) {
   validFd(fd);
   const range = byteRange(buffer, offset, length), bytes = new ArrayBuffer(range.byteLength);
   const count = readDescriptor(fd, bytes, filePosition(position));
   range.set(new Uint8Array(bytes, 0, count));
   return count;
 }
-export function writeSync(fd, buffer, offset, length, position) {
+function writeSync(fd, buffer, offset, length, position) {
   validFd(fd);
   if (typeof buffer === 'string') {
     const bytes = decodeText(buffer, typeof length === 'string' ? length : 'utf8');
@@ -94,18 +93,18 @@ export function writeSync(fd, buffer, offset, length, position) {
   return count;
 }
 
-export function accessSync(path, mode = constants.F_OK) {
+function accessSync(path, mode = constants.F_OK) {
   if (!Number.isInteger(mode) || mode < 0 || mode > 7) throw new NodeError('ERR_OUT_OF_RANGE', 'Invalid access mode');
   const file = asPath(path);
   try { host().access(file, mode); } catch (error) { ioError(error, file); }
 }
 
-export function fsyncSync(fd) {
+function fsyncSync(fd) {
   if (!Number.isInteger(fd) || fd < 0) throw new NodeError('ERR_OUT_OF_RANGE', 'Invalid file descriptor');
   try { host().sync(fd); } catch (error) { throw ioError(error, String(fd)); }
 }
 
-export function chmodSync(path, mode) {
+function chmodSync(path, mode) {
   const value = typeof mode === 'string' && /^[0-7]+$/.test(mode) ? parseInt(mode, 8) : mode;
   if (!Number.isInteger(value) || value < 0 || value > 0xffffffff)
     throw new NodeError('ERR_OUT_OF_RANGE', 'Invalid permission mode');
@@ -113,7 +112,7 @@ export function chmodSync(path, mode) {
   try { host().chmod(file, value & 0o7777); } catch (error) { ioError(error, file); }
 }
 
-export function rmdirSync(path) {
+function rmdirSync(path) {
   const file = asPath(path);
   try { host().rmdir(file); } catch (error) { ioError(error, file); }
 }
@@ -153,7 +152,7 @@ function encodingOf(options) {
   return options?.encoding;
 }
 
-export class Stats {
+class Stats {
   constructor() {
     for (const name of ['dev', 'ino', 'mode', 'nlink', 'uid', 'gid', 'rdev', 'size', 'blksize', 'blocks'])
       this[name] = undefined;
@@ -208,7 +207,7 @@ function* descriptorChunks(fd) {
   }
 }
 
-export function readFileSync(path, options) {
+function readFileSync(path, options) {
   const fd = typeof path === 'number' ? validFd(path) : null;
   const file = fd === null ? asPath(path) : String(fd);
   try {
@@ -223,7 +222,7 @@ export function readFileSync(path, options) {
   }
 }
 
-export function writeFileSync(path, data, options) {
+function writeFileSync(path, data, options) {
   const existing = typeof path === 'number' ? validFd(path) : null;
   const file = existing === null ? asPath(path) : String(existing);
   const encoding = encodingOf(options);
@@ -246,7 +245,7 @@ export function writeFileSync(path, data, options) {
   finally { if (existing === null) host().close(fd); }
 }
 
-export function appendFileSync(path, data, options) {
+function appendFileSync(path, data, options) {
   const settings = typeof options === 'string' ? {encoding: options} : {...options};
   if (settings.flag === undefined) settings.flag = 'a';
   // writeFileSync currently implements only these open modes. In particular,
@@ -256,10 +255,10 @@ export function appendFileSync(path, data, options) {
   return writeFileSync(path, data, settings);
 }
 
-export function statSync(path) { return inspect(asPath(path), true); }
-export function lstatSync(path) { return inspect(asPath(path), false); }
+function statSync(path) { return inspect(asPath(path), true); }
+function lstatSync(path) { return inspect(asPath(path), false); }
 
-export function mkdirSync(path, options) {
+function mkdirSync(path, options) {
   const file = asPath(path);
   const recursive = options === true || !!options?.recursive;
   const mode = typeof options === 'object' && options.mode !== undefined ? options.mode : 0o777;
@@ -289,7 +288,7 @@ export function mkdirSync(path, options) {
 
 // Node's mkdtemp appends six random characters and creates the directory
 // exclusively. A collision is retried rather than reusing an existing path.
-export function mkdtempSync(prefix, options) {
+function mkdtempSync(prefix, options) {
   const base = Buffer.isBuffer(prefix) || prefix instanceof Uint8Array
     ? Buffer.from(prefix).toString() : asPath(prefix);
   const encoding = encodingOf(options);
@@ -314,35 +313,35 @@ export function mkdtempSync(prefix, options) {
   throw new NodeError('EEXIST', 'Unable to create a unique temporary directory');
 }
 
-export function readdirSync(path) {
+function readdirSync(path) {
   const file = asPath(path);
   try { return host().list(file).filter(name => name !== '.' && name !== '..'); }
   catch (error) { throw ioError(error, file); }
 }
 
-export function existsSync(path) {
+function existsSync(path) {
   try { return host().exists(asPath(path)); }
   catch { return false; }
 }
 
-export function realpathSync(path) {
+function realpathSync(path) {
   const file = asPath(path);
   try { return host().realpath(file); }
   catch (error) { throw ioError(error, file); }
 }
 
-export function unlinkSync(path) {
+function unlinkSync(path) {
   const file = asPath(path);
   try { host().unlink(file); }
   catch (error) { throw ioError(error, file); }
 }
 
-export function renameSync(from, to) {
+function renameSync(from, to) {
   try { host().rename(asPath(from), asPath(to)); }
   catch (error) { throw ioError(error, asPath(from)); }
 }
 
-export function rmSync(path, options = {}) {
+function rmSync(path, options = {}) {
   const requested = asPath(path);
   if (!requested) {
     if (options.force) return;
@@ -378,7 +377,7 @@ function writeAll(fd, bytes) {
   }
 }
 
-export function ReadStream(path, options = {}) {
+function ReadStream(path, options = {}) {
   if (!(this instanceof ReadStream)) return new ReadStream(path, options);
   const file = asPath(path);
   let fd;
@@ -404,7 +403,7 @@ export function ReadStream(path, options = {}) {
   return stream;
 }
 
-export function WriteStream(path, options = {}) {
+function WriteStream(path, options = {}) {
   if (!(this instanceof WriteStream)) return new WriteStream(path, options);
   const file = asPath(path);
   const flags = options.flags || 'w';
@@ -432,9 +431,8 @@ export function WriteStream(path, options = {}) {
 // Older wrappers such as graceful-fs invoke these constructors with .apply().
 Object.setPrototypeOf(ReadStream.prototype, Readable.prototype);
 Object.setPrototypeOf(WriteStream.prototype, Writable.prototype);
-export function createReadStream(path, options) { return new ReadStream(path, options); }
-export function createWriteStream(path, options) { return new WriteStream(path, options); }
-
+function createReadStream(path, options) { return new ReadStream(path, options); }
+function createWriteStream(path, options) { return new WriteStream(path, options); }
 
 function asyncify(fn) { return (...args) => Promise.resolve().then(() => fn(...args)); }
 
@@ -451,39 +449,39 @@ function callbackify(fn) {
   };
 }
 
-export const readFile = callbackify(readFileSync);
-export const writeFile = callbackify(writeFileSync);
-export const appendFile = callbackify(appendFileSync);
-export const stat = callbackify(statSync);
-export const lstat = callbackify(lstatSync);
-export const mkdir = callbackify(mkdirSync);
-export const mkdtemp = callbackify(mkdtempSync);
-export const readdir = callbackify(readdirSync);
-export const realpath = callbackify(realpathSync);
-export const unlink = callbackify(unlinkSync);
-export const rename = callbackify(renameSync);
-export const rm = callbackify(rmSync);
-export const access = callbackify(accessSync);
-export const chmod = callbackify(chmodSync);
-export const rmdir = callbackify(rmdirSync);
-export const fsync = callbackify(fsyncSync);
-export const open = callbackify(openSync);
-export const close = callbackify(closeSync);
-export const fchmod = callbackify(fchmodSync);
-export const fstat = callbackify(fstatSync);
-export function read(fd, buffer, offset, length, position, callback) {
+const readFile = callbackify(readFileSync);
+const writeFile = callbackify(writeFileSync);
+const appendFile = callbackify(appendFileSync);
+const stat = callbackify(statSync);
+const lstat = callbackify(lstatSync);
+const mkdir = callbackify(mkdirSync);
+const mkdtemp = callbackify(mkdtempSync);
+const readdir = callbackify(readdirSync);
+const realpath = callbackify(realpathSync);
+const unlink = callbackify(unlinkSync);
+const rename = callbackify(renameSync);
+const rm = callbackify(rmSync);
+const access = callbackify(accessSync);
+const chmod = callbackify(chmodSync);
+const rmdir = callbackify(rmdirSync);
+const fsync = callbackify(fsyncSync);
+const open = callbackify(openSync);
+const close = callbackify(closeSync);
+const fchmod = callbackify(fchmodSync);
+const fstat = callbackify(fstatSync);
+function read(fd, buffer, offset, length, position, callback) {
   if (typeof callback !== 'function') throw new NodeError('ERR_INVALID_ARG_TYPE', 'callback must be a function');
   Promise.resolve().then(() => readSync(fd, buffer, offset, length, position))
     .then(count => callback(null, count, buffer), error => callback(error));
 }
-export function write(fd, buffer, ...args) {
+function write(fd, buffer, ...args) {
   const callback = args.pop();
   if (typeof callback !== 'function') throw new NodeError('ERR_INVALID_ARG_TYPE', 'callback must be a function');
   Promise.resolve().then(() => writeSync(fd, buffer, ...args))
     .then(count => callback(null, count, buffer), error => callback(error));
 }
 
-export class FileHandle {
+class FileHandle {
   constructor(fd) { this.fd = fd; }
   _fd() { if (this.fd < 0) throw new NodeError('EBADF', 'FileHandle is closed'); return this.fd; }
   async read(buffer = Buffer.alloc(16384), offset = 0, length = buffer.byteLength - offset, position = null) {
@@ -506,12 +504,11 @@ export class FileHandle {
   }
 }
 
-
 // Both forms already delegate canonicalization to the OS adapter.
 realpathSync.native = realpathSync;
 realpath.native = realpath;
 
-export const promises = {
+const promises = {
   open: async (path, flags = 'r', mode = 0o666) => new FileHandle(openSync(path, flags, mode)),
   access: asyncify(accessSync), chmod: asyncify(chmodSync), rmdir: asyncify(rmdirSync),
   readFile: asyncify(readFileSync), writeFile: asyncify(writeFileSync), appendFile: asyncify(appendFileSync), mkdir: asyncify(mkdirSync), mkdtemp: asyncify(mkdtempSync),
@@ -519,12 +516,10 @@ export const promises = {
   realpath: asyncify(realpathSync), unlink: asyncify(unlinkSync), rename: asyncify(renameSync),
 };
 
-const api = {
+module.exports = {
   constants, open, close, read, write, fchmod, fstat, openSync, closeSync, readSync, writeSync, fchmodSync, fstatSync, access, chmod, rmdir, fsync, fsyncSync, accessSync, chmodSync, rmdirSync,
-  Stats,
+  Stats, FileHandle,
   readFile, writeFile, appendFile, stat, lstat, mkdir, mkdtemp, readdir, realpath, unlink, rename, rm,
   readFileSync, writeFileSync, appendFileSync, statSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, existsSync, realpathSync,
   unlinkSync, renameSync, rmSync, ReadStream, WriteStream, createReadStream, createWriteStream, promises,
 };
-export default api;
-register('fs', api);
