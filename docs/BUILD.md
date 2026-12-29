@@ -30,20 +30,19 @@ package. Include dependencies as readable JavaScript. Check the final package
 after resolving framework components and transitive dependencies.
 
 For Android, compare the APK with a trusted standard build for the same
-runtime release, host, ABI, and toolchain. For example, run these commands
-on both ARM64 APKs and compare each pair of hashes.
+runtime release, host, ABI, and toolchain. Use a staged checkout containing
+both the framework and application sources.
 
 ```sh
-unzip -Z1 "$APK"
-unzip -p "$APK" classes.dex | sha256sum
-unzip -p "$APK" lib/arm64-v8a/libnicotine.so | sha256sum
-unzip -p "$APK" assets/android-artifacts.json
+python3 tools/check_android_payload.py "$APK" --reference "$TRUSTED_APK" --source "$STAGED_TREE"
 ```
 
-Confirm that the artifact list is empty and inspect the inventory for extra
-DEX files, native libraries, archives, and executable assets. Extract
-`assets/app.nic` with `tools/package.py`’s `unpack_bytes` and compare its files
-and component declarations with the staged sources using
-`verify_checkout_sources`. Inspect the JavaScript, including scripts in HTML
-and workers. Matching runtime hashes establish binary identity only. The
-reference build must be authenticated separately.
+This check is for single-ABI APKs using the standard Android host. It compares
+the DEX and native library byte for byte, rejects bundled Android dependencies
+and unrecognized entries, verifies the source bundle signature, and compares
+the packaged files and component declarations with the staged checkout.
+Additional asset formats require review.
+
+Authenticate the reference and verify the APK signature separately. Inspect
+the source, including workers and scripts in HTML. Matching hashes establish
+identity. They cannot establish what the code does.

@@ -215,7 +215,7 @@ export class AppUpdates {
       ? 'Update changed to v' + this.available.version + '. Click Update again.' : '';
     return {followGlobal: this.store.followGlobal, automatic: this.store.automatic, prompt: this.store.prompt,
       installed: this.store.metadata.version, distribution: this.store.metadata.title, runtime: runtimeVersion, lastChecked: result?.finished || 0,
-      source: this.storeChannel?.url || updateCatalog(this.store.metadata),
+      source: updateCatalog(this.store.metadata),
       playBuild: this.storeChannel?.channel === 'google-play',
       version: this.available?.version || '', nextLaunch: nicotine.platform === 'ios',
       ready: !!this.ready, busy: !!this.checkStarted || !!this.checking || !!this.restart || !!this.fullToken,
