@@ -28,12 +28,14 @@ export class PosixMetadata extends ConsoleMetadata {
     return utf8(this.readlinkBytes(path));
   }
 
-  readlinkBytes(path, label = path) {
+  readlinkBytes(path, label = path, dirfd) {
     const argument = nativePath(path);
     const libc = this.io.pathLibrary(argument);
     for (let size = 256; size <= 1048576; size *= 2) {
       const buffer = new ArrayBuffer(size);
-      const length = Number(libc.i64.readlink(argument, buffer, BigInt(size)));
+      const length = Number(dirfd === undefined
+        ? libc.i64.readlink(argument, buffer, BigInt(size))
+        : libc.i64.readlinkat(dirfd, argument, buffer, BigInt(size)));
       if (length < 0) throw Error('Cannot read link: ' + label);
       if (length < size) return buffer.transfer(length);
     }

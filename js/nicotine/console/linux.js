@@ -8,6 +8,8 @@ export class LinuxConsoleAdapter extends PosixConsoleAdapter {
   constructor() {
     super('libc.so.6');
     this.directoryNameOffset = 19n;
+    this.pathLimit = 4096;
+    this.directoryFlags = 0x90000; // O_DIRECTORY | O_CLOEXEC
     this.terminalSizeRequest = 0x5413n;
   }
 
@@ -30,7 +32,8 @@ export class LinuxConsoleAdapter extends PosixConsoleAdapter {
     const buffer = new ArrayBuffer(256);
     const argument = nativePath(path);
     // Linux statx has an architecture-independent layout (glibc 2.28+).
-    const result = this.pathLibrary(argument).statx(-100, argument, follow ? 0 : 0x100, 0x7ff | STATX_MNT_ID, buffer);
+    const result = this.pathLibrary(argument).statx(options?.dirfd ?? -100, argument,
+      follow ? 0 : 0x100, 0x7ff | STATX_MNT_ID, buffer);
     if (result !== 0) return this.metadataFailure(this.errno(), label, options);
     const data = new DataView(buffer), type = fileTypeFromMode(data.getUint16(28, true));
     if (typeOnly) return type;

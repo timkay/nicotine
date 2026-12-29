@@ -5,6 +5,8 @@ export class MacConsoleAdapter extends PosixConsoleAdapter {
   constructor() {
     super('/usr/lib/libSystem.B.dylib');
     this.directoryNameOffset = 21n;
+    this.pathLimit = 1024;
+    this.directoryFlags = 0x1100000; // O_DIRECTORY | O_CLOEXEC
     this.terminalSizeRequest = 0x40087468n;
   }
 
@@ -22,7 +24,9 @@ export class MacConsoleAdapter extends PosixConsoleAdapter {
     const argument = nativePath(path);
     const libc = this.pathLibrary(argument);
     // Darwin's 64-bit struct stat: dev(0), mode(4), inode(8), size(96).
-    const result = follow ? libc.stat(argument, buffer) : libc.lstat(argument, buffer);
+    const result = options?.dirfd !== undefined
+      ? libc.fstatat(options.dirfd, argument, buffer, follow ? 0 : 0x20) // AT_SYMLINK_NOFOLLOW
+      : follow ? libc.stat(argument, buffer) : libc.lstat(argument, buffer);
     if (result !== 0) return this.metadataFailure(this.errno(), label, options);
     const data = new DataView(buffer), type = fileTypeFromMode(data.getUint16(4, true));
     if (typeOnly) return type;

@@ -238,10 +238,27 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
     return entries;
   }
 
-  list(path, decodeName = utf8) {
-    const names = [];
+  openDirectoryFd(path, dirfd) {
     const argument = nativePath(path);
-    const directory = this.pathLibrary(argument).ptr.opendir(argument);
+    const libc = this.pathLibrary(argument);
+    const fd = dirfd === undefined
+      ? libc.open.variadic(2)(argument, this.directoryFlags, 0)
+      : libc.openat.variadic(3)(dirfd, argument, this.directoryFlags, 0);
+    if (fd < 0) throw Error('Cannot open directory: ' + path);
+    return fd;
+  }
+
+  list(path, decodeName = utf8, dirfd) {
+    const names = [];
+    let directory;
+    if (dirfd === undefined) {
+      const argument = nativePath(path);
+      directory = this.pathLibrary(argument).ptr.opendir(argument);
+    } else {
+      const fd = this.openDirectoryFd(path, dirfd);
+      directory = this.libc.ptr.fdopendir(fd);
+      if (Native.isNull(directory)) this.close(fd);
+    }
     if (Native.isNull(directory)) throw Error(`Cannot list ${path}`);
     try {
       for (;;) {
