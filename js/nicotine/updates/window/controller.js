@@ -5,7 +5,6 @@ import { checkInterval, updateCatalog, newerFullApp, validAndroidWebsiteURL, val
 import { compareVersions } from '../../version.js';
 import { updateMenuItems } from '../menu-state.js';
 import { fullApp } from '../full-app.js';
-import { newerPackage } from '../policy-windows.js';
 import { openURL } from '../../open-url.js';
 import { desktopStoreChannel } from '../desktop-store.js';
 import { mobileChannel } from '../channel/channel.js';
@@ -83,7 +82,7 @@ export class AppUpdates {
     if (!storeInstallation && (fullRelease?.kind === 'full' && fullApp &&
         newerFullApp(fullRelease.version, fullRelease.runtimeVersion, this.store.metadata.version, runtimeVersion) ||
         fullRelease?.kind === 'msix' && fullApp?.installed &&
-        newerPackage(fullRelease.packageVersion, fullApp.installed.version) ||
+        fullApp.newerPackage(fullRelease.packageVersion, fullApp.installed.version) ||
         fullRelease?.kind === 'pkg' && nicotine.platform === 'macos' && fullApp &&
         compareVersions(fullRelease.version, this.store.metadata.version) === 1) &&
         [0, 1].includes(compareVersions(fullRelease.version, this.store.metadata.version))) this.available = fullRelease;

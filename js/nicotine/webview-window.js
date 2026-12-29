@@ -1,14 +1,11 @@
+import { windowLogin, startupArguments } from './window-startup.js';
 import {toolbarDocument} from './toolbar/document.js';
 import { appHeaderDocument, receiveAppHeaderDrag } from './app-header/header.js';
-import { loginStartup as macLoginStartup } from './startup-macos.js';
-import { loginStartup as windowsLoginStartup } from './startup-windows.js';
 import { ThemeStore } from './theme/store.js';
 import { themeDocument } from './theme/webview/document.js';
 import { StyledWindow } from './styled-window/window.js';
 import { Window } from './window.js';
 import { fitVideoFrame } from './video-frame.js';
-import { loginStartup as linuxLoginStartup } from './startup-linux.js';
-import { startupArguments } from './startup-command.js';
 import { titlebarDocument } from './titlebar-menu/document.js';
 import { menuDocument } from './menu.js';
 import { aboutDocument } from './about.js';
@@ -152,12 +149,6 @@ export class WebViewWindow extends Window {
     app.lastSaved = text;
   }
 
-  startup() {
-    const app = this;
-    const getArguments = () => app.launchArguments;
-    if (app.windows) return windowsLoginStartup(app, getArguments);
-    if (nicotine.platform === 'macos') return macLoginStartup(app, app.identifier, getArguments);
-    return linuxLoginStartup(app, app.id, app.title, getArguments);
-  }
+  startup() { return windowLogin(this, {getArguments: () => this.launchArguments}); }
 
 }

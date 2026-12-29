@@ -375,7 +375,7 @@ def bundle_sources(source, scanner, platform=PLATFORM, _with_paths=False, _expan
             for framework in metadata.get('ios', {}).get('native_frameworks', []):
                 for name in framework['sources']:
                     native_source = source_path(resource.parent / name)
-                    if not native_source.is_relative_to(resource.parent.resolve()) or not native_source.is_file():
+                    if not native_source.resolve().is_relative_to(resource.parent.resolve()) or not native_source.is_file():
                         raise ValueError('Native provider source must be owned by its component')
                     paths.append(native_source)
     expanded_components = set(components)

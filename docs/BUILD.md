@@ -46,3 +46,20 @@ Additional asset formats require review.
 Authenticate the reference and verify the APK signature separately. Inspect
 the source, including workers and scripts in HTML. Matching hashes establish
 identity. They cannot establish what the code does.
+
+
+### Android store delivery
+
+Verify the signed developer APK against a trusted runtime before uploading
+the corresponding app bundle. Record the package, version code, ABI and
+SHA-256 digests of the DEX, native runtime and signed source bundle.
+
+Google Play may add automatic protection after upload. Compare the same
+variant from the Play-generated APK sets with and without protection.
+Verify the Play signing certificate on every split. Check `classes.dex`
+and `assets/app.nic` in the base APK and `libnicotine.so` in the ABI split.
+The unprotected runtime and signed source must match the developer build.
+Record any additional code in the protected version separately. A difference
+in the delivered DEX prevents verifying that file by the original runtime
+checksum alone. Investigate differences that cannot be attributed to the
+store. Do not change the trusted reference to make a comparison pass.

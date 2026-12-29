@@ -44,3 +44,8 @@ export function configureStartup(app, id, title) {
   app.state.startup = startup.enabled();
   if (app.state.startup) startup.set(true);
 }
+
+export { startupArguments };
+export function windowLogin(app, {getArguments} = {}) {
+  return loginStartup(app, app.id, app.title, getArguments);
+}

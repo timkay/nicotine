@@ -27,6 +27,19 @@ identical across applications for a given platform and runtime release.
 Moving a library into the framework or host, or shipping its source alongside
 the binary, does not satisfy this requirement.
 
+Verify the developer build before submission. Document executable code added
+by a distribution service separately. For example, Google Play may add
+protection code after upload. Compare the protected and unprotected variants
+of the same version before attributing a difference to Play. Never use this
+exception for a dependency bundled by the application or framework.
+
+Import platform services through their shared adapter. Keep each platform
+implementation in a separate module. Use a selector with literal dynamic
+imports guarded by `nicotine.platform` so the bundler includes only the
+target implementation. Static imports are always included, even when the
+call is conditional. Preserve runtime choices within a platform, such as
+GTK and Qt on Linux. Check the resulting file list for every target.
+
 An independent AI agent should be able to review the entire application
 from the downloaded package before installation or execution. Preserve the
 source the runtime executes. Keep the implementation small enough to fit in

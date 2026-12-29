@@ -28,3 +28,8 @@ export function loginStartup(app, getArguments = startupArguments, valueName = a
     }
   };
 }
+
+export { startupArguments };
+export function windowLogin(app, {getArguments, valueName = app.title} = {}) {
+  return loginStartup(app, getArguments, valueName);
+}

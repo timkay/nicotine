@@ -1,12 +1,11 @@
 import { androidWebsiteStatus, catalogFullAppRelease, macPackageRelease, requireCatalogApp, storeStatus } from './policy.js';
-import { windowsPackageRelease } from './policy-windows.js';
 
 // Catalog interpretation is shared by background checks and download workers.
 export function selectUpdate(catalog, metadata, {platform, runtimeVersion, source, fullApp, channel}) {
   const app = requireCatalogApp(catalog, metadata.identifier);
   const storeInstallation = ['microsoft-store', 'apple-app-store', 'google-play'].includes(channel?.channel);
   const full = storeInstallation ? null : fullApp?.installed
-    ? windowsPackageRelease(app, fullApp.installed, metadata.version, source)
+    ? fullApp.windowsPackageRelease(app, fullApp.installed, metadata.version, source)
     : fullApp && platform === 'macos'
     ? macPackageRelease(app, metadata.version, source, fullApp.installedAppName())
     : fullApp ? catalogFullAppRelease(app, platform, metadata.version, runtimeVersion, source) : null;

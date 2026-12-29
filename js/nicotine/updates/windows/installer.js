@@ -6,6 +6,7 @@ import { sha256 } from '../../hash.js';
 import { wide } from '../../text.js';
 import { profileUUID } from '../../window-state.js';
 
+export { windowsPackageRelease, newerPackage } from '../policy-windows.js';
 export const installed = currentPackage();
 
 // Only PowerShell runs the deployment. Its image, script, request and working

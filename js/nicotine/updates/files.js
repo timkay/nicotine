@@ -1,5 +1,5 @@
 import { applicationMetadata } from '../application-context.js';
-import { currentPackage } from './package-windows.js';
+import { currentPackage } from './package-identity.js';
 import { Storage } from '../storage.js';
 import { File } from '../file.js';
 import { validUpdateIdentifier } from './policy.js';
