@@ -138,12 +138,27 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     return true;
   }
 
+  pathFailure(path, label, status) {
+    if (status === 2 || status === 3) {
+      const reason = this.pathIsMissing(path, status) ? 'No such file or directory' : 'Not a directory';
+      return Error(label + ': ' + reason);
+    }
+    if (status === 267) return Error(label + ': Not a directory');
+    if (status === 5) return Error(label + ': Permission denied');
+    if (status === 1921) { // ERROR_CANT_RESOLVE_FILENAME
+      const error = Error(label + ': Too many levels of symbolic links');
+      error.code = 'ELOOP';
+      return error;
+    }
+    return Error(label + ': Windows error ' + status);
+  }
+
   dotDirectoriesExist(path, label = path) {
     // Win32 can remove "." and ".." before checking their directory prefixes.
     for (const match of path.matchAll(/(?:^|[\\/])\.\.?(?=[\\/]|$)/g)) {
       const prefix = path.slice(0, match.index).replace(/[\\/]+$/, '');
       if (!prefix || /^[A-Za-z]:$/.test(prefix)) continue;
-      const info = this.metadata(prefix, true, true, prefix, {onlyMissing: true});
+      const info = this.metadata(prefix, true, true, label, {onlyMissing: true});
       if (!info) return false;
       if (!info.directory) throw Error(label + ': Not a directory');
     }
@@ -373,7 +388,12 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     const handle = this.kernel.ptr.CreateFileW(wide(path), 0, 7, null, 3, flags, null);
     if (Native.address(handle) === 0xffffffffffffffffn) {
       const error = this.kernel.GetLastError();
-      if (options?.onlyMissing ? this.pathIsMissing(path, error) : (error === 2 || error === 3)) return null;
+      if (options?.required) throw this.pathFailure(path, label, error);
+      if (error === 2 || error === 3) {
+        if (options?.onlyMissing && !this.pathIsMissing(path, error))
+          throw Error(label + ': Not a directory');
+        return null;
+      }
       throw Error('Cannot inspect ' + label);
     }
     const buffer = new ArrayBuffer(52), data = new DataView(buffer);
@@ -434,10 +454,7 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     if (!this.dotDirectoriesExist(path, label)) throw Error(label + ': No such file or directory');
     const handle = this.kernel.ptr.CreateFileW(wide(path), 0, 7, null, 3, 0x02000000, null);
     if (Native.address(handle) === 0xffffffffffffffffn) {
-      const status = this.kernel.GetLastError();
-      const error = Error('Cannot resolve path: ' + label);
-      if (status === 1921) error.code = 'ELOOP'; // ERROR_CANT_RESOLVE_FILENAME
-      throw error;
+      throw this.pathFailure(path, label, this.kernel.GetLastError());
     }
     try {
       const size = this.kernel.u32.GetFinalPathNameByHandleW(handle, null, 0, 0);

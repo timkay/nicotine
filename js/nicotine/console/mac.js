@@ -23,12 +23,7 @@ export class MacConsoleAdapter extends PosixConsoleAdapter {
     const libc = this.pathLibrary(argument);
     // Darwin's 64-bit struct stat: dev(0), mode(4), inode(8), size(96).
     const result = follow ? libc.stat(argument, buffer) : libc.lstat(argument, buffer);
-    if (result !== 0) {
-      const error = this.errno();
-      if (error === 2 || (error === 20 && !options?.onlyMissing)) return null;
-      if (error === 20) throw Error('Not a directory: ' + label);
-      throw Error('Cannot inspect ' + label);
-    }
+    if (result !== 0) return this.metadataFailure(this.errno(), label, options);
     const data = new DataView(buffer), type = fileTypeFromMode(data.getUint16(4, true));
     if (typeOnly) return type;
     const timestamp = offset => data.getBigInt64(offset, true) * 1000000000n + BigInt(data.getUint32(offset + 8, true));

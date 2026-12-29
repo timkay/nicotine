@@ -86,6 +86,13 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
     return new DataView(buffer).getInt32(0, true);
   }
 
+  metadataFailure(error, label, options) {
+    if (options?.required) throw Error(label + ': ' + this.libc.str.strerror(error));
+    if (error === 2 || (error === 20 && !options?.onlyMissing)) return null;
+    if (error === 20) throw Error('Not a directory: ' + label);
+    throw Error('Cannot inspect ' + label);
+  }
+
   pathError(message) {
     const errno = this.errno();
     const error = Error(message);

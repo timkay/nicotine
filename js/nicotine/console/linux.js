@@ -31,12 +31,7 @@ export class LinuxConsoleAdapter extends PosixConsoleAdapter {
     const argument = nativePath(path);
     // Linux statx has an architecture-independent layout (glibc 2.28+).
     const result = this.pathLibrary(argument).statx(-100, argument, follow ? 0 : 0x100, 0x7ff | STATX_MNT_ID, buffer);
-    if (result !== 0) {
-      const error = this.errno();
-      if (error === 2 || (error === 20 && !options?.onlyMissing)) return null;
-      if (error === 20) throw Error('Not a directory: ' + label);
-      throw Error('Cannot inspect ' + label);
-    }
+    if (result !== 0) return this.metadataFailure(this.errno(), label, options);
     const data = new DataView(buffer), type = fileTypeFromMode(data.getUint16(28, true));
     if (typeOnly) return type;
     const timestamp = offset => data.getBigInt64(offset, true) * 1000000000n + BigInt(data.getUint32(offset + 8, true));
