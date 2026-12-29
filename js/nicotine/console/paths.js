@@ -14,3 +14,13 @@ export function windowsRoot(path) {
   }
   return /^(?:\\\\[?.]\\[^\\]+\\*|[A-Za-z]:\\*|\\)/.exec(path)?.[0] ?? '';
 }
+
+// Read-only queries must traverse the final link when a slash follows it.
+// Windows can otherwise return the junction itself, even with that slash.
+export function inspectOperand(io, path, follow, label = path) {
+  if (io.windows) {
+    if (!io.dotDirectoriesExist(path, label)) throw Error(label + ': No such file or directory');
+    if (/[\\/]$/.test(path)) follow = true;
+  }
+  return io.metadata(path, follow, false, label, {required: true});
+}
