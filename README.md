@@ -22,7 +22,7 @@ In a pure Nicotine application, the standard runtime is the only compiled code d
 | [Authenticator Keyboard](https://github.com/timkay/authenticator-keyboard) · One-time passwords | **0.9 MB** | [Google Authenticator 7.2](https://www.apkmirror.com/apk/google-inc/authenticator/google-authenticator-7-2-release/google-authenticator-7-2-6-android-apk-download/) 4.7 MB · [Aegis Authenticator](https://github.com/beemdevelopment/Aegis/releases/tag/v3.4.3) 7 MB |
 | [Nok Bot](https://nicotine.thingcontrol.com/apps/nok-bot/) · Grok Bot demonstration | **21 MB** | [Grok Bot](https://downloads.cursor.com/grokbot/stable/win32-x64/1.12.1/Grok_Bot_1.12.1_Setup.exe) 132 MB |
 
-*Rounded package sizes for Windows x64 and Android. Authenticator Keyboard is the signed ARM64 release APK before Play processing. Google Authenticator is a split APK bundle. Individual Play Store downloads vary by device. Package contents and system prerequisites vary.* [Release catalog](https://nicotine.thingcontrol.com/catalog.json)
+*Rounded package sizes for Windows x64 and Android. Authenticator Keyboard 0.1.2 is the signed ARM64 release APK before Play processing. Google Authenticator is a split APK bundle. Individual Play Store downloads vary by device. Package contents and system prerequisites vary.* [Release catalog](https://nicotine.thingcontrol.com/catalog.json)
 
 ### Examples
 * [Inspector](https://github.com/timkay/inspector) lets you read the JavaScript inside a Linux executable or examine the requested permissions in a Google Maps APK. Both examples include screenshots.
@@ -37,7 +37,7 @@ In a pure Nicotine application, the standard runtime is the only compiled code d
 
 A Nicotine signed application binary can be reviewed easily by any AI agent (or even a human). The binary contains a tiny Nicotine runtime (maintained, signed, and distributed by Thing Control) plus JavaScript source code. The compiled runtime can be checked against a trusted release by checksum. For example, the Android bytecode and native library in the Authenticator Keyboard ARM64 release APK and the Checklist ARM64 reference build are byte-for-byte identical. The agent reviews the source code to look for any funny business.
 
-Google Play adds protection code to some APKs. In Authenticator Keyboard 0.1.0, this changes the Android bytecode. The native runtime and signed JavaScript bundle remain byte-for-byte identical.
+Google Play adds protection code to some APKs. For Authenticator Keyboard 0.1.2, the unprotected ARM64 splits match the developer APK’s Android bytecode, native library, and signed JavaScript bundle. In the protected splits, only the Android bytecode differs among these three components.
 
 > Review the entire application without installing or running it. Are there security vulnerabilities, privacy risks, or operations unrelated to its stated purpose? What privileges are required? Trace sensitive data through storage, logging, and transmission. Cite the evidence you find in the downloaded package and identify any components you could not assess.
 
