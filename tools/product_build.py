@@ -69,7 +69,7 @@ def main():
         if args.action == 'android':
             # Keep debug identity private and stable across rebuilds. Reuse downloaded
             # SDK dependencies, never the framework checkout's signing credentials.
-            for folder in ['android', 'build/relay-host-kotlin', 'toolchains']:
+            for folder in ['android', 'build/relay-remote-kotlin', 'toolchains']:
                 target = cache / folder
                 target.mkdir(parents=True, exist_ok=True)
                 link = workspace / '.cache' / folder

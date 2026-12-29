@@ -33,17 +33,21 @@ export function reflectSubclass(parentName, names) {
   const constructorType = Java.type('java/lang/reflect/Constructor');
   const flags = classType().method('getModifiers','()I')(parent);
   if (flags & 0x10) throw Error('Cannot subclass a final Java class');
+  const isInterface = !!(flags & 0x200);
   const wanted = new Set(names), methods = new Map(), finalMethods = new Set();
   let current = parent, first = true;
   while (current) {
-    const array = classType().method('getDeclaredMethods','()[Ljava/lang/reflect/Method;')(current);
+    const array = classType().method(isInterface ? 'getMethods' : 'getDeclaredMethods','()[Ljava/lang/reflect/Method;')(current);
     let entries;
     try {
       entries = Java.elements('[Ljava/lang/reflect/Method;', array);
       for (const method of entries) {
         const name = methodType.method('getName','()Ljava/lang/String;')(method);
-        if (!wanted.has(name)) continue;
         const modifiers = methodType.method('getModifiers','()I')(method);
+        if (!wanted.has(name)) {
+          if (isInterface && (modifiers & 0x400)) throw Error('Missing Java interface callback: ' + name);
+          continue;
+        }
         if (!(modifiers & 5) || (modifiers & 8)) continue;
         if (methodType.method('isBridge','()Z')(method) || methodType.method('isSynthetic','()Z')(method)) continue;
         const args = parameterTypes(methodType, method);
@@ -66,6 +70,8 @@ export function reflectSubclass(parentName, names) {
   }
   for (const name of wanted) if (![...methods.values()].some(method => method.name === name))
     throw Error('No overridable Java method named ' + name);
+  if (isInterface) return {parent:'Ljava/lang/Object;', implementsType:descriptor(parentName),
+    methods:[...methods.values()], constructors:[{args:[], signature:'()V'}]};
   const constructors = [];
   const array = classType().method('getDeclaredConstructors','()[Ljava/lang/reflect/Constructor;')(parent);
   let entries;

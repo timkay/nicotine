@@ -62,7 +62,7 @@ function instructions() {
   };
 }
 
-export function subclassDex({className, parent, constructors, methods, asynchronous = false, mailbox = null}, sha1) {
+export function subclassDex({className, parent, constructors, methods, implementsType = null, asynchronous = false, mailbox = null}, sha1) {
   if (!className || !parent || !constructors.length) throw Error('Invalid subclass description');
   const strings = new Set(), types = new Set(), protos = new Map(), methodsByKey = new Map();
   function addType(value) { types.add(value); strings.add(value); }
@@ -83,6 +83,7 @@ export function subclassDex({className, parent, constructors, methods, asynchron
   }
   const fieldType = mailbox ? mailbox.type : 'J';
   addType(className); addType(parent); addType(fieldType); strings.add('callback');
+  if (implementsType) addType(implementsType);
   const dispatch = mailbox ? null : addMethod(BRIDGE, asynchronous ? 'dispatchAsync' : 'dispatch', asynchronous ? 'V' : OBJECT, ['J', STRING, OBJECTS]);
   const generatedConstructors = [], generatedMethods = [];
   for (const constructor of constructors) {
@@ -145,7 +146,8 @@ export function subclassDex({className, parent, constructors, methods, asynchron
   stringList.forEach((text,i) => { out.patch32(stringOff + 4*i, out.length); stringData(out,text); });
   addMap(0x2002,stringList.length,stringDataOff);
   const lists = new Map(), listStart = (() => {out.align(); return out.length;})();
-  for (const proto of protoList) {
+  const signatures = implementsType ? [...protoList, {args:[implementsType]}] : protoList;
+  for (const proto of signatures) {
     if (!proto.args.length) continue;
     const key = proto.args.join('|');
     if (lists.has(key)) continue;
@@ -192,7 +194,8 @@ export function subclassDex({className, parent, constructors, methods, asynchron
     if (method.emit) {
       const asm = instructions();
       method.emit(asm, methodIndex);
-      writeCode(method.generated, 8, 5, 3, asm.code);
+      const inputs = 1 + slots(method.args);
+      writeCode(method.generated, 3 + inputs, inputs, 3, asm.code);
       continue;
     }
     const inputCount = 1 + slots(method.args), scratch = 7;
@@ -252,7 +255,7 @@ export function subclassDex({className, parent, constructors, methods, asynchron
   out.u32(map.length);
   for (const entry of map.sort((a,b)=>a.offset-b.offset)) {out.u16(entry.kind);out.u16(0);out.u32(entry.count);out.u32(entry.offset);}
   out.patch32(classOff,typeIndex.get(className)); out.patch32(classOff+4,1); out.patch32(classOff+8,typeIndex.get(parent));
-  out.patch32(classOff+12,0); out.patch32(classOff+16,0xffffffff); out.patch32(classOff+20,0);
+  out.patch32(classOff+12,implementsType ? lists.get(implementsType) : 0); out.patch32(classOff+16,0xffffffff); out.patch32(classOff+20,0);
   out.patch32(classOff+24,classData); out.patch32(classOff+28,0);
   const magic = [0x64,0x65,0x78,0x0a,0x30,0x33,0x35,0]; magic.forEach((v,i)=>out.data[i]=v);
   out.patch32(32,out.length); out.patch32(36,headerSize); out.patch32(40,0x12345678);

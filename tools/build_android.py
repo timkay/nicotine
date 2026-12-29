@@ -270,8 +270,8 @@ def build(args):
             require_release_runtime(library.read_bytes(), str(library))
     # The standard activity manifest cannot describe Relay Remote's service,
     # pairing flow or shell helper. Use its full packager for every channel.
-    if args.app == 'relay-host':
-        command = [sys.executable, ROOT / 'tools/build_relay_host.py',
+    if args.app == 'relay-remote':
+        command = [sys.executable, ROOT / 'tools/build_relay_remote.py',
                    '--sdk', sdk, '--target-sdk', target_sdk, '--abis', *args.abis,
                    '--scanner-runtime', scanner, '--runtime-cache', engine_output,
                    '--delivery-root', delivery_root]

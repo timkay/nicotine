@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build Relay Remote: Nicotine JavaScript UI/helper and Android services.
 
-python3 tools/build_relay_host.py [--install --serial DEVICE]
+python3 tools/build_relay_remote.py [--install --serial DEVICE]
 Uses Android SDK API 35/build-tools 35.0.0, javac and checksum-pinned D8.
-Compiler/build caches live in .cache; debug APKs live in build/android/relay-host.
+Compiler/build caches live in .cache; debug APKs live in build/android/relay-remote.
 --release --signing PRIVATE_JSON uses the existing release key and writes the
-standard deploy/android/relay-host receipt. The existing app
+standard deploy/android/relay-remote receipt. The existing app
 signing identity must be retained; no release keys are created or rotated.
 Native acceptance and tools/deploy.py publication remain separate steps.
 """
@@ -28,7 +28,7 @@ from android_release import inspect_apk
 from runtime_policy import require_release_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / 'apps/relay-host'
+APP = ROOT / 'apps/relay-remote'
 R8 = '9.5.28'
 R8_SHA256 = '38a9ffaaebbd17d1514e3ecbff5a85b989bb13c551b9e224c7409514eea84ff5'
 
@@ -102,9 +102,9 @@ def main():
         parser.error('Release APKs require exactly arm64-v8a; x86_64 is for local tests')
     if not args.release and any([args.signing, args.keystore]):
         parser.error('Release signing options require --release')
-    cache = args.work_dir or ROOT / '.cache/build/relay-host-kotlin'
+    cache = args.work_dir or ROOT / '.cache/build/relay-remote-kotlin'
     cache.mkdir(parents=True, exist_ok=True)
-    output = (args.delivery_root or (release_dir(ROOT, 'android') if args.release else ROOT / 'build/android')).resolve() / 'relay-host'
+    output = (args.delivery_root or (release_dir(ROOT, 'android') if args.release else ROOT / 'build/android')).resolve() / 'relay-remote'
     output.mkdir(parents=True, exist_ok=True)
     android = args.sdk / 'platforms/android-35/android.jar'
     tools = args.sdk / 'build-tools/35.0.0'
@@ -142,7 +142,7 @@ def main():
     (bundles / 'pair.json').write_text(json.dumps(sources))
     shutil.copyfile(ROOT / 'js/tweetnacl/LICENSE', bundles / 'tweetnacl-LICENSE')
     libraries = {abi: args.runtime_cache / 'apk-libs' / abi / 'libnicotine.so' for abi in args.abis}
-    for library in libraries.values():
+    for abi, library in libraries.items():
         if not library.is_file(): raise FileNotFoundError('Missing Android engine: ' + str(library))
         runtime = library.read_bytes()
         if b'Java_org_nicotine_runtime_Bridge_callWorker' not in runtime:
@@ -179,8 +179,8 @@ def main():
         for path in sorted(APP.rglob('*')):
             if path.is_file(): archive.write(path, 'assets/source/' + path.relative_to(APP).as_posix())
     if args.release:
-        apk = output / 'relay-host-arm64-v8a-release.apk'
-    else: apk = output / ('relay-host-' + '-'.join(args.abis) + '-debug.apk')
+        apk = output / 'relay-remote-arm64-v8a-release.apk'
+    else: apk = output / ('relay-remote-' + '-'.join(args.abis) + '-debug.apk')
     run(tools / 'zipalign', '-f', '4', linked, apk)
     if args.release:
         options, environment, certificate = release
@@ -192,7 +192,7 @@ def main():
         key = cache / 'development.jks'
         if not key.exists():
             run('keytool', '-genkeypair', '-keystore', key, '-storepass', 'android', '-keypass', 'android',
-                '-alias', 'relay-host', '-dname', 'CN=Nicotine Relay Remote Development', '-validity', '3650',
+                '-alias', 'relay-remote', '-dname', 'CN=Nicotine Relay Remote Development', '-validity', '3650',
                 '-keyalg', 'RSA', '-keysize', '2048')
             key.chmod(0o600)
         run(tools / 'apksigner', 'sign', '--ks', key, '--ks-pass', 'pass:android', '--key-pass', 'pass:android', apk)
@@ -203,7 +203,7 @@ def main():
         'bundles':{name:hashlib.sha256((bundles / (name + '.nic')).read_bytes()).hexdigest() for name in ['app','helper']},
         'apk':str(apk.relative_to(ROOT) if apk.is_relative_to(ROOT) else apk), 'sha256':hashlib.sha256(apk.read_bytes()).hexdigest()}
     if args.release:
-        receipt.update(app='relay-host', abi='arm64-v8a', abis=args.abis, debug=False, signing_mode='release',
+        receipt.update(app='relay-remote', abi='arm64-v8a', abis=args.abis, debug=False, signing_mode='release',
             signer_certificate_sha256=certificate, native_acceptance='pending')
         (output / 'arm64-v8a-BUILDINFO.json').write_text(json.dumps(receipt, indent=2) + '\n')
     else:

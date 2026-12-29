@@ -33,6 +33,9 @@ and dispatches callbacks synchronously on the engine's owner thread.
 accepts only void-returning callbacks and queues each event using the supplied
 Java `Executor`. The caller must supply an executor that runs on that engine's
 owner thread; on an Android UI engine, the Activity's main executor does so.
+Both methods accept a Java interface in place of a parent class. Supply a
+handler for each abstract method, including inherited methods, and no constructor
+arguments. The bridge reflects the signatures and implements the interface.
 Java arguments remain strongly referenced until delivery. Releasing the subclass
 unregisters it and drops queued events that have not begun running.
 
