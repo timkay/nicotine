@@ -179,8 +179,7 @@
     update.hidden = !state.version && !state.playBuild;
     update.disabled = update.hidden || !!state.busy || state.enabled === false;
     status.textContent = state.restarting ? 'Restarting the app to apply the update…' : state.busy ? 'Checking…'
-      : state.playBuild ? (state.version ? 'Published on Google Play — v' + state.version
-        : 'Check Google Play for updates available to this account.')
+      : state.playBuild && state.version ? 'Available on Google Play — ' + state.version
       : state.version ? (state.ready ? (state.nextLaunch ? 'Ready for the next launch: v' : 'Ready to update: v') : 'Update available: v') + state.version
       : state.lastChecked && !state.error ? 'This app is up to date.' : '';
   };

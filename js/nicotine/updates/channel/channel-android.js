@@ -1,3 +1,4 @@
+import {startPlayCheck} from './play.js';
 import { Java } from '../../../jni/java.js';
 
 // Use the package manager, not the app's name or the website catalog, to
@@ -11,7 +12,7 @@ export function mobileChannel() {
       const installer = Java.type('android/content/pm/PackageManager')
         .method('getInstallerPackageName', '(Ljava/lang/String;)Ljava/lang/String;')(manager, packageName);
       if (installer === 'com.android.vending') return {
-        channel:'google-play', packageName,
+        channel:'google-play', packageName, startCheck:startPlayCheck,
         url:'https://play.google.com/store/apps/details?id=' + packageName,
       };
       if (installer === null || ['com.android.packageinstaller', 'com.google.android.packageinstaller', 'com.android.shell'].includes(installer))

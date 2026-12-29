@@ -36,6 +36,14 @@ owner thread; on an Android UI engine, the Activity's main executor does so.
 Java arguments remain strongly referenced until delivery. Releasing the subclass
 unregisters it and drops queued events that have not begun running.
 
+For a one-way Binder reply containing a single Bundle, use
+`bundleReply(descriptor, transaction, uid)` from `binder.js`. Pass the returned
+`object` as the callback binder. A generated adapter checks the caller UID,
+transaction and interface token, and saves the first Bundle before Android
+recycles the Parcel. The engine thread calls `poll()` to obtain the Bundle.
+Release the returned Java reference and call `close()` on completion or
+cancellation. No JavaScript executes on the Binder thread.
+
 All QuickJS calls belong to the engine's owner thread. A callback arriving on
 another thread raises IllegalStateException before entering QuickJS. Platform
 adapters can use the asynchronous subclass form for void callbacks from such

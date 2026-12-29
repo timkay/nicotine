@@ -37,9 +37,15 @@ function generatedClass(parent, names, asynchronous) {
   const key = JSON.stringify([parent, [...names].sort(), asynchronous]);
   if (classes.has(key)) return classes.get(key);
   const shape = reflectSubclass(parent, names);
+  const result = loadSubclass({...shape, asynchronous});
+  classes.set(key, result);
+  return result;
+}
+
+export function loadSubclass(shape) {
   const binaryName = 'org.nicotine.generated.Callback' + (++serial);
   const className = 'L' + binaryName.replaceAll('.', '/') + ';';
-  const dex = subclassDex({...shape, className, asynchronous}, sha1);
+  const dex = subclassDex({...shape, className}, sha1);
   const payload = Java.array('[B', [...dex]);
   const byteBufferType = Java.type('java/nio/ByteBuffer');
   const buffer = byteBufferType.staticMethod('wrap','([B)Ljava/nio/ByteBuffer;')(payload);
@@ -52,7 +58,6 @@ function generatedClass(parent, names, asynchronous) {
     loader = loaderType.constructor('(Ljava/nio/ByteBuffer;Ljava/lang/ClassLoader;)V')(buffer, parentLoader);
     reference = Java.type('java/lang/ClassLoader').method('loadClass','(Ljava/lang/String;)Ljava/lang/Class;')(loader, binaryName);
     const result = {type:bindClass(reference), loader, constructors:shape.constructors};
-    classes.set(key, result);
     return result;
   } catch (error) {
     if (reference) Java.release(reference);

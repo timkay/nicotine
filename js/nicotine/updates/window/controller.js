@@ -35,6 +35,9 @@ export class AppUpdates {
     this.process.poll();
     this.updateCheck?.poll();
     if (this.updateCheck?.done) {
+      // A Play offer belongs to the current installation and account. Never
+      // restore it from the website or a previous launch's availability file.
+      this.playOffer = this.updateCheck.playOffer;
       this.checkError = this.updateCheck.resultError?.message || '';
       this.updateCheck = null;
       this.backgroundCheck = false;
@@ -85,8 +88,11 @@ export class AppUpdates {
         compareVersions(fullRelease.version, this.store.metadata.version) === 1) &&
         [0, 1].includes(compareVersions(fullRelease.version, this.store.metadata.version))) this.available = fullRelease;
     const storeChannel = this.storeChannel;
-    if (available?.release?.kind === 'store' && storeChannel?.channel === available.release.channel &&
-        (storeChannel.channel !== 'google-play' || available.release.packageName === storeChannel.packageName) &&
+    if (storeChannel?.channel === 'google-play') {
+      if (this.playOffer?.packageName === storeChannel.packageName &&
+          validStoreURL('google-play', this.playOffer.url, storeChannel.packageName))
+        this.available = this.playOffer;
+    } else if (available?.release?.kind === 'store' && storeChannel?.channel === available.release.channel &&
         validStoreURL(available.release.channel, available.release.url, available.release.packageName) &&
         compareVersions(available.release.version, this.store.metadata.version) === 1)
       this.available = available.release;
@@ -215,7 +221,7 @@ export class AppUpdates {
       ? 'Update changed to v' + this.available.version + '. Click Update again.' : '';
     return {followGlobal: this.store.followGlobal, automatic: this.store.automatic, prompt: this.store.prompt,
       installed: this.store.metadata.version, distribution: this.store.metadata.title, runtime: runtimeVersion, lastChecked: result?.finished || 0,
-      source: updateCatalog(this.store.metadata),
+      source: this.storeChannel?.url || updateCatalog(this.store.metadata),
       playBuild: this.storeChannel?.channel === 'google-play',
       version: this.available?.version || '', nextLaunch: nicotine.platform === 'ios',
       ready: !!this.ready, busy: !!this.checkStarted || !!this.checking || !!this.restart || !!this.fullToken,
@@ -238,6 +244,7 @@ export class AppUpdates {
       const generation = this.checkGeneration = (this.checkGeneration || 0) + 1;
       const failed = error => {
         if (this.closed || generation !== this.checkGeneration) return;
+        this.playOffer = null;
         this.backgroundCheck = false;
         this.checkStarted = 0;
         try { this.store.write('result', {finished:Date.now(),error:error.message}); }
@@ -295,7 +302,8 @@ export class AppUpdates {
     } else if (action === 'open-settings') {
       this.app.openSettings('updates');
     } else if (action === 'open-source') {
-      this.app.openUpdateSource();
+      if (this.storeChannel?.channel === 'google-play') openURL(this.storeChannel.url, this.app);
+      else this.app.openUpdateSource();
     } else if (['automatic-global', 'automatic-on', 'automatic-off'].includes(action)) {
       if (action === 'automatic-global') this.store.followGlobal = true;
       else this.store.automatic = action === 'automatic-on';

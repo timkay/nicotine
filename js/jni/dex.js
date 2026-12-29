@@ -1,5 +1,5 @@
 // Minimal DEX emitter for reflected Java callback subclasses. The emitted code
-// contains only constructors and methods forwarding to Bridge.dispatch.
+// forwards to Bridge.dispatch or saves a one-shot Binder reply for polling.
 const OBJECT = 'Ljava/lang/Object;';
 const STRING = 'Ljava/lang/String;';
 const OBJECTS = '[Ljava/lang/Object;';
@@ -62,7 +62,7 @@ function instructions() {
   };
 }
 
-export function subclassDex({className, parent, constructors, methods, asynchronous = false}, sha1) {
+export function subclassDex({className, parent, constructors, methods, asynchronous = false, mailbox = null}, sha1) {
   if (!className || !parent || !constructors.length) throw Error('Invalid subclass description');
   const strings = new Set(), types = new Set(), protos = new Map(), methodsByKey = new Map();
   function addType(value) { types.add(value); strings.add(value); }
@@ -81,19 +81,24 @@ export function subclassDex({className, parent, constructors, methods, asynchron
     if (!methodsByKey.has(key)) methodsByKey.set(key, {owner, name, proto, key});
     return key;
   }
-  addType(className); addType(parent); addType('J'); strings.add('callback');
-  const dispatch = addMethod(BRIDGE, asynchronous ? 'dispatchAsync' : 'dispatch', asynchronous ? 'V' : OBJECT, ['J', STRING, OBJECTS]);
+  const fieldType = mailbox ? mailbox.type : 'J';
+  addType(className); addType(parent); addType(fieldType); strings.add('callback');
+  const dispatch = mailbox ? null : addMethod(BRIDGE, asynchronous ? 'dispatchAsync' : 'dispatch', asynchronous ? 'V' : OBJECT, ['J', STRING, OBJECTS]);
   const generatedConstructors = [], generatedMethods = [];
   for (const constructor of constructors) {
     if (slots(constructor.args) > 240) throw Error('Java constructor has too many arguments');
     const target = addMethod(parent, '<init>', 'V', constructor.args);
-    const generated = addMethod(className, '<init>', 'V', ['J', ...constructor.args]);
+    const generated = addMethod(className, '<init>', 'V', [fieldType, ...constructor.args]);
     generatedConstructors.push({...constructor, target, generated});
   }
   for (const method of methods) {
     if (asynchronous && method.result !== 'V') throw Error('Asynchronous Java callbacks must return void');
     if (slots(method.args) > 240) throw Error('Java callback has too many arguments');
     const generated = addMethod(className, method.name, method.result, method.args);
+    if (mailbox) {
+      generatedMethods.push({generated, ...method, emit:mailbox.prepare(addMethod)});
+      continue;
+    }
     const boxes = method.args.map(arg => {
       if (reference(arg)) return null;
       if (!BOX[arg]) throw Error('Unsupported Java callback argument');
@@ -154,7 +159,7 @@ export function subclassDex({className, parent, constructors, methods, asynchron
     out.patch32(at,stringIndex.get(proto.short)); out.patch32(at+4,typeIndex.get(proto.result));
     out.patch32(at+8,proto.args.length ? lists.get(proto.args.join('|')) : 0);
   });
-  out.patch16(fieldOff,typeIndex.get(className)); out.patch16(fieldOff+2,typeIndex.get('J'));
+  out.patch16(fieldOff,typeIndex.get(className)); out.patch16(fieldOff+2,typeIndex.get(fieldType));
   out.patch32(fieldOff+4,stringIndex.get('callback'));
   methodList.forEach((method,i) => {
     const at = methodOff + i*8;
@@ -168,9 +173,9 @@ export function subclassDex({className, parent, constructors, methods, asynchron
     out.u32(0); out.u32(code.length); for (const unit of code) out.u16(unit);
   }
   for (const constructor of generatedConstructors) {
-    const count = slots(constructor.args), inputCount = 3 + count, scratch = Math.max(3, 1 + count);
+    const count = slots(constructor.args), inputCount = 1 + width(fieldType) + count, scratch = Math.max(3, 1 + count);
     if (scratch + inputCount > 255) throw Error('Java constructor has too many registers');
-    const p0 = scratch, token = p0 + 1, firstArg = p0 + 3, asm = instructions();
+    const p0 = scratch, token = p0 + 1, firstArg = token + width(fieldType), asm = instructions();
     asm.move(0,p0,'object');
     let source = firstArg, destination = 1;
     for (const arg of constructor.args) {
@@ -178,12 +183,18 @@ export function subclassDex({className, parent, constructors, methods, asynchron
       source += size; destination += size;
     }
     asm.invoke(0x76,methodIndex.get(constructor.target),0,1+count); // invoke-direct/range
-    asm.move(1,token,'wide');
-    asm.code.push(0x5a | 1 << 8, 0); // iput-wide v1, v0, callback
+    asm.move(1,token,mailbox ? 'object' : 'wide');
+    asm.code.push((mailbox ? 0x5b : 0x5a) | 1 << 8, 0); // iput-object or iput-wide v1, v0, callback
     asm.finish();
     writeCode(constructor.generated,scratch+inputCount,inputCount,Math.max(1+count,1),asm.code);
   }
   for (const method of generatedMethods) {
+    if (method.emit) {
+      const asm = instructions();
+      method.emit(asm, methodIndex);
+      writeCode(method.generated, 8, 5, 3, asm.code);
+      continue;
+    }
     const inputCount = 1 + slots(method.args), scratch = 7;
     if (scratch + inputCount > 255 || method.args.length > 32767) throw Error('Java callback has too many registers');
     const asm = instructions(), code = asm.code, p0 = scratch;
@@ -228,7 +239,7 @@ export function subclassDex({className, parent, constructors, methods, asynchron
   addMap(0x2001,codes.size,codeStart);
   const classData = out.length;
   out.leb(0); out.leb(1); out.leb(generatedConstructors.length); out.leb(generatedMethods.length);
-  out.leb(0); out.leb(0x42); // private volatile callback token
+  out.leb(0); out.leb(0x42); // private volatile callback token or reply slot
   for (const [items,access] of [[generatedConstructors,0x10001],[generatedMethods,1]]) {
     let previous = 0;
     for (const item of [...items].sort((a,b) => methodIndex.get(a.generated)-methodIndex.get(b.generated))) {

@@ -86,9 +86,12 @@ def manifest_file(app, settings, path, dependency_manifests=(), *, debuggable=Tr
         permissions.append('android.permission.INTERNET')
     for permission in permissions:
         ET.SubElement(manifest, 'uses-permission', attr(name=permission))
-    if settings.get('queries'):
+    updates = app.get('update_catalog') is not False
+    if updates or settings.get('queries'):
         queries = ET.SubElement(manifest, 'queries')
-        for action in settings['queries']:
+        if updates:
+            ET.SubElement(queries, 'package', attr(name='com.android.vending'))
+        for action in settings.get('queries', []):
             intent = ET.SubElement(queries, 'intent')
             ET.SubElement(intent, 'action', attr(name=action))
     application = ET.SubElement(manifest, 'application', attr(label=app['title'], debuggable='true' if debuggable else 'false',

@@ -177,9 +177,10 @@ stable identifier and configure `update_catalog` when supplying a custom
 catalog. Setting it to `false` disables updates. The framework selects the
 update mechanism for the installed distribution. Store offers open a listing,
 a direct macOS package opens Installer, and eligible direct Android builds
-can open a website download. For Play installations, publish a verified
-production record after rollout completes. The catalog cannot establish
-account-specific eligibility. The Play listing is available for manual checks.
+can open a website download. For Play installations, the JavaScript
+adapter queries the installed Play Store over Binder. The message format is
+version-sensitive. Verify update detection with a Play-installed build and
+an eligible account. Never substitute a catalog version for a Play offer.
 Exercise the path for the channel you ship.
 [Theme roles](js/nicotine/theme/model.js) · [WebView theme variables](js/nicotine/theme/webview/page.js) · [Update policy](js/nicotine/updates/policy.js) · [Update controller](js/nicotine/updates/window/controller.js)
 
