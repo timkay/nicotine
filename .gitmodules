@@ -4,3 +4,6 @@
 [submodule "products/relay"]
 	path = products/relay
 	url = https://github.com/timkay/relay.git
+[submodule "products/inspector"]
+	path = products/inspector
+	url = https://github.com/timkay/inspector.git

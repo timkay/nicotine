@@ -25,6 +25,8 @@ In a pure Nicotine application, the standard runtime is the only compiled code d
 *Rounded package sizes for Windows x64 and Android. Authenticator Keyboard is the signed ARM64 release APK before Play processing. Google Authenticator is a split APK bundle. Individual Play Store downloads vary by device. Package contents and system prerequisites vary.* [Release catalog](https://nicotine.thingcontrol.com/catalog.json)
 
 ### Examples
+* [Inspector](https://github.com/timkay/inspector) lets you read the JavaScript inside a Linux executable or examine the requested permissions in a Google Maps APK. Both examples include screenshots.
+
 * Relay is a full-featured replacement for any remote desktop application, built on Nicotine, and maintained in its own repository.
 
 * Authenticator Keyboard duplicates Google Authenticator, adds useful improvements, and features a built-in Bluetooth keyboard, so that 6-digit codes can be sent directly to a computer waiting on authentication. It is maintained in its own repository.
@@ -94,7 +96,7 @@ The Linux development runtime accepts an application entry module directly.
 .cache/development-linux/nicotine apps/clock/app.js --fg
 ```
 
-The command `python3 tools/products.py` checks out the pinned revisions of Relay and Authenticator Keyboard under `products/` and links their application directories under `apps/`.
+The command `python3 tools/products.py` checks out the pinned revisions of Inspector, Relay and Authenticator Keyboard under `products/` and links their application directories under `apps/`.
 
 ## License
 

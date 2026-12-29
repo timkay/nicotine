@@ -16,3 +16,4 @@ node_modules/
 /apps/relay
 /apps/relay-host
 /apps/authenticator-keyboard
+/apps/inspector
