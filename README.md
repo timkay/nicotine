@@ -17,10 +17,10 @@ The application, framework, and platform adapters are written in JavaScript. App
 | Application | Nicotine package | Comparable packages |
 | --- | ---: | --- |
 | [Relay](https://github.com/timkay/relay) · Remote desktop | **1.3 MB** | [1Remote](https://github.com/1Remote/1Remote/releases/tag/1.3.2) 17 MB · [RustDesk](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) 27 MB |
-| [Authenticator Keyboard](https://github.com/timkay/authenticator-keyboard) · One-time passwords | **1.8 MB** | [Aegis Authenticator](https://github.com/beemdevelopment/Aegis/releases/tag/v3.4.3) 7 MB |
+| [Authenticator Keyboard](https://github.com/timkay/authenticator-keyboard) · One-time passwords | **1.8 MB** | [Google Authenticator 7.2](https://www.apkmirror.com/apk/google-inc/authenticator/google-authenticator-7-2-release/google-authenticator-7-2-6-android-apk-download/) 4.7 MB · [Aegis Authenticator](https://github.com/beemdevelopment/Aegis/releases/tag/v3.4.3) 7 MB |
 | [Nok Bot](https://nicotine.thingcontrol.com/apps/nok-bot/) · Grok Bot demonstration | **21 MB** | [Grok Bot](https://downloads.cursor.com/grokbot/stable/win32-x64/1.12.1/Grok_Bot_1.12.1_Setup.exe) 132 MB |
 
-*Rounded download sizes for Windows x64 installers and Android APKs. Authenticator Keyboard is an ARM64 development build. Package contents and system prerequisites vary.* [Release catalog](https://nicotine.thingcontrol.com/catalog.json)
+*Rounded package sizes for Windows x64 and Android. Authenticator Keyboard is an ARM64 development APK. Google Authenticator is a split APK bundle. Individual Play Store downloads vary by device. Package contents and system prerequisites vary.* [Release catalog](https://nicotine.thingcontrol.com/catalog.json)
 
 ### Examples
 * Relay is a full-featured replacement for any remote desktop application, built on Nicotine, and maintained in its own repository.
