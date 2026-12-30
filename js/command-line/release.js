@@ -27,9 +27,14 @@ export function releaseMetadata() {
   throw Error('Missing command-line application release metadata');
 }
 
-export function busyBoxVersion() { return releaseMetadata().version; }
-
 export function versionLabel(name) {
   const release = releaseMetadata();
   return name + ' (Nicotine ' + release.title + ') ' + release.version;
+}
+
+export function showRequestedVersion(args, name, io) {
+  if (args.length !== 1 || args[0] !== '--version') return false;
+  nicotine.startup('console');
+  io.print(versionLabel(name));
+  return true;
 }

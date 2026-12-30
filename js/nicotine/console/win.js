@@ -1,12 +1,27 @@
 import { ConsoleAdapter } from './base.js';
-import { directoryPrefix, windowsRoot } from './paths.js';
+import { checkWindowsChild, checkWindowsPath, directoryPrefix, windowsRoot } from './paths.js';
 import { WindowsMetadata } from './win-metadata.js';
 import { encodeText } from '../encode-text.js';
 import { wide, wideText } from '../text.js';
 import { quoteArgument } from '../windows-arguments.js';
 
-function fileIdentity(data) {
+export function fileIdentity(data) {
   return [28, 44, 48].map(offset => data.getUint32(offset, true)).join(':');
+}
+
+// Keep the attribute change and its reversal on the same file even if
+// another name refers to it or the operation removes a hard link.
+export function withWritableAttributes(kernel, handle, attributes, path, action) {
+  const basic = new ArrayBuffer(40), view = new DataView(basic);
+  const setAttributes = value => {
+    view.setUint32(32, value || 0x80, true); // FILE_ATTRIBUTE_NORMAL when no other flags remain.
+    return kernel.SetFileInformationByHandle(handle, 0, basic, 40);
+  };
+  if (!setAttributes(attributes & ~1)) throw Error('Cannot clear read-only attribute: ' + path);
+  try { return action(); }
+  finally {
+    if (!setAttributes(attributes)) throw Error('Cannot restore read-only attribute: ' + path);
+  }
 }
 
 function renameError(from, to, status) {
@@ -34,12 +49,35 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     this.details = new WindowsMetadata(this);
   }
 
+  handleError(message, code) {
+    // ReadFile and WriteFile report Win32 errors independently of CRT errno.
+    const error = Error(message);
+    error.win32Code = code;
+    return error;
+  }
+
+  systemMessage(error, path) {
+    const code = error.win32Code;
+    // CreateHardLinkW can report ERROR_INVALID_PARAMETER for a file used as a parent.
+    if (path !== undefined && (code === 3 || code === 87 || error.errno === 2) && !this.pathIsMissing(path, 3))
+      return 'Not a directory';
+    if (code === undefined) return super.systemMessage(error);
+    const reasons = {
+      2: 'No such file or directory', 3: 'No such file or directory',
+      5: 'Permission denied', 6: 'Bad file descriptor', 109: 'Broken pipe',
+      80: 'File exists', 112: 'No space left on device', 183: 'File exists',
+      232: 'Broken pipe', 267: 'Not a directory',
+    };
+    return reasons[code] ?? 'Windows error ' + code;
+  }
+
   readInto(fd, bytes) {
     if (fd >= 3) return this.libc._read(fd, bytes, bytes.byteLength);
     const actual = new Uint32Array(1);
     if (!this.kernel.ReadFile(this.kernel.ptr.GetStdHandle(-10 - fd), bytes, bytes.byteLength, actual.buffer, null)) {
-      if (this.kernel.GetLastError() === 109) return 0; // Closed pipe.
-      throw Error('Cannot read input');
+      const code = this.kernel.GetLastError();
+      if (code === 109) return 0; // Closed pipe.
+      throw this.handleError('Cannot read input', code);
     }
     return actual[0];
   }
@@ -94,23 +132,25 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     if (fd >= 3) return this.libc._write(fd, bytes, bytes.byteLength);
     const actual = new Uint32Array(1);
     if (!this.kernel.WriteFile(this.kernel.ptr.GetStdHandle(-10 - fd), bytes, bytes.byteLength, actual.buffer, null))
-      throw Error('Cannot write output');
+      throw this.handleError('Cannot write output', this.kernel.GetLastError());
     return actual[0];
   }
 
   open(path) {
     if (!this.dotDirectoriesExist(path)) throw Error(`Cannot open ${path}`);
     const fd = this.libc._wopen.variadic(2)(wide(path), 0x8000, 0);
-    if (fd < 0) throw Error(`Cannot open ${path}`);
+    if (fd < 0) throw this.libcError(`Cannot open ${path}`);
     return fd;
   }
 
-  openWritableIfPresent(path) {
+  openWritableIfPresent(path, {noFollow = false} = {}) {
     if (!this.dotDirectoriesExist(path)) return null;
-    const handle = this.kernel.ptr.CreateFileW(wide(path), 0x40000000, 3, null, 3, 0x80, null);
+    const flags = noFollow ? 0x00200000 : 0x80; // OPEN_REPARSE_POINT or NORMAL
+    const handle = this.kernel.ptr.CreateFileW(wide(path), 0x40000000, 3, null, 3, flags, null);
     if (Native.address(handle) === 0xffffffffffffffffn) {
-      if (this.pathIsMissing(path, this.kernel.GetLastError())) return null;
-      throw Error('Cannot open for writing: ' + path);
+      const error = this.kernel.GetLastError();
+      if (this.pathIsMissing(path, error)) return null;
+      throw this.handleError('Cannot open for writing: ' + path, error);
     }
     const fd = this.libc._open_osfhandle(Native.address(handle), 0x8001); // O_BINARY | O_WRONLY
     if (fd >= 0) return fd;
@@ -121,6 +161,7 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
   pathIsMissing(path, error) {
     if (error === 2) return true; // ERROR_FILE_NOT_FOUND
     if (error !== 3) return false; // ERROR_PATH_NOT_FOUND
+    if (path === '') return true;
     // Windows also returns PATH_NOT_FOUND for a regular file in the path's ancestry.
     const resolved = this.absolutePath(path);
     if (resolved === null) return false;
@@ -153,7 +194,8 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     return Error(label + ': Windows error ' + status);
   }
 
-  dotDirectoriesExist(path, label = path) {
+  dotDirectoriesExist(path, label = path, options) {
+    checkWindowsPath(path, options);
     // Win32 can remove "." and ".." before checking their directory prefixes.
     for (const match of path.matchAll(/(?:^|[\\/])\.\.?(?=[\\/]|$)/g)) {
       const prefix = path.slice(0, match.index).replace(/[\\/]+$/, '');
@@ -185,7 +227,7 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
   }
 
   sync(fd) {
-    if (this.libc._commit(fd) !== 0) throw Error('Cannot synchronize file');
+    if (this.libc._commit(fd) !== 0) throw this.libcError('Cannot synchronize file');
   }
 
   setEnvironment(name, value) {
@@ -246,7 +288,7 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
 
   mkdir(path, mode = 511) {
     const result = this.libc._wmkdir(wide(path));
-    if (result !== 0) throw Error(`Cannot create directory ${path}`);
+    if (result !== 0) throw this.libcError(`Cannot create directory ${path}`);
   }
 
   chmod(path, mode) {
@@ -261,25 +303,41 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
 
   link(source, target) {
     const failed = !this.kernel.CreateHardLinkW(wide(target), wide(source), null);
-    if (failed) throw Error(`Cannot link ${source} to ${target}`);
+    if (failed) throw this.handleError(`Cannot link ${source} to ${target}`, this.kernel.GetLastError());
   }
 
 
-  rmdir(path) {
-    if (this.libc._wrmdir(wide(path)) !== 0)
-      throw Error(`Cannot remove directory ${path}`);
+  // A Win32 lookup can silently discard a trailing dot or space, including
+  // in an ancestor. Never remove the resulting alias. Check before descent
+  // as well as at the native removal calls, which other commands share.
+  checkRemovalPath(path, allowMissing = false, label = path) {
+    if (this.dotDirectoriesExist(path, label, {removing: true})) return true;
+    if (allowMissing) return false;
+    throw Error('Not found: ' + path);
   }
 
-  unlink(path) {
-    if (this.libc._wunlink(wide(path)) !== 0)
-      throw Error(`Cannot remove ${path}`);
+  rmdir(path, label = 'Cannot remove directory ' + path) {
+    this.checkRemovalPath(path);
+    if (this.libc._wrmdir(wide(path)) === 0) return;
+    const number = this.errno();
+    const error = Error(label + ': ' + this.libc.str.strerror(number));
+    if (number === 41) error.code = 'ENOTEMPTY';
+    throw error;
   }
 
-  removeReadOnly(path, expectedId) {
+  unlink(path, label = 'Cannot remove ' + path) {
+    this.checkRemovalPath(path);
+    if (this.libc._wunlink(wide(path)) === 0) return;
+    const number = this.errno();
+    throw Error(label + ': ' + this.libc.str.strerror(number));
+  }
+
+  removeById(path, expectedId, {ignoreReadOnly = false} = {}) {
+    this.checkRemovalPath(path);
     const failure = 'Cannot remove ' + path;
     // DELETE, FILE_READ_ATTRIBUTES, FILE_WRITE_ATTRIBUTES. Open the directory
     // entry itself so removal never follows a final symlink or junction.
-    const access = 0x10000 | 0x80 | 0x100;
+    const access = 0x10000 | 0x80 | (ignoreReadOnly ? 0x100 : 0);
     const flags = 0x02000000 | 0x00200000; // BACKUP_SEMANTICS | OPEN_REPARSE_POINT
     const handle = this.kernel.ptr.CreateFileW(wide(path), access, 7, null, 3, flags, null);
     if (Native.address(handle) === 0xffffffffffffffffn) throw Error(failure);
@@ -288,8 +346,9 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
       if (!this.kernel.GetFileInformationByHandle(handle, info)) throw Error(failure);
       if (fileIdentity(data) !== expectedId) throw Error('Path changed while removing: ' + path);
 
-      // FileDispositionInfoEx: DELETE | FORCE_IMAGE_SECTION_CHECK | IGNORE_READONLY_ATTRIBUTE.
-      const disposition = Uint32Array.of(0x15);
+      // FileDispositionInfoEx: DELETE | FORCE_IMAGE_SECTION_CHECK, optionally
+      // IGNORE_READONLY_ATTRIBUTE for forced removal of a read-only file.
+      const disposition = Uint32Array.of(ignoreReadOnly ? 0x15 : 0x05);
       if (this.kernel.SetFileInformationByHandle(handle, 21, disposition.buffer, 4)) return;
       if (![1, 50, 87].includes(this.kernel.GetLastError())) throw Error(failure);
 
@@ -297,19 +356,13 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
       // attribute through this handle and restore it before closing, even if
       // removal succeeded, since another hard link may still name the file.
       const attributes = data.getUint32(0, true);
-      const readOnly = Boolean(attributes & 1);
-      const basic = new ArrayBuffer(40), view = new DataView(basic);
-      const setAttributes = value => {
-        view.setUint32(32, value || 0x80, true); // FILE_ATTRIBUTE_NORMAL when no other flags remain.
-        return this.kernel.SetFileInformationByHandle(handle, 0, basic, 40);
-      };
-      if (readOnly && !setAttributes(attributes & ~1)) throw Error(failure);
-      try {
+      const remove = () => {
         const deleteFile = Uint8Array.of(1);
         if (!this.kernel.SetFileInformationByHandle(handle, 4, deleteFile.buffer, 1)) throw Error(failure);
-      } finally {
-        if (readOnly && !setAttributes(attributes)) throw Error('Cannot restore read-only attribute: ' + path);
-      }
+      };
+      if (ignoreReadOnly && (attributes & 1))
+        withWritableAttributes(this.kernel, handle, attributes, path, remove);
+      else remove();
     } finally {
       this.kernel.CloseHandle(handle);
     }
@@ -394,6 +447,7 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
           throw Error(label + ': Not a directory');
         return null;
       }
+      if (options?.onlyMissing) throw this.pathFailure(path, label, error);
       throw Error('Cannot inspect ' + label);
     }
     const buffer = new ArrayBuffer(52), data = new DataView(buffer);
@@ -444,13 +498,23 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     const handle = this.kernel.ptr.FindFirstFileW(wide(directoryPrefix(path, true) + '*'), data);
     if (Native.address(handle) === 0xffffffffffffffffn) throw Error(`Cannot list ${path}`);
     try {
-      do { names.push(wideText(data.slice(44, 564))); }
-      while (this.kernel.FindNextFileW(handle, data));
+      do {
+        const name = wideText(data.slice(44, 564));
+        checkWindowsChild(path, name);
+        names.push(name);
+      } while (this.kernel.FindNextFileW(handle, data));
+      const status = this.kernel.GetLastError();
+      if (status !== 18) throw this.pathFailure(path, 'Cannot finish listing ' + path, status); // ERROR_NO_MORE_FILES
     } finally { this.kernel.FindClose(handle); }
     return names;
   }
 
   realpath(path, label = path) {
+    const result = this.realpathForLookup(path, label);
+    return result.startsWith('\\\\?\\UNC\\') ? '\\\\' + result.slice(8) : result.replace(/^\\\\\?\\/, '');
+  }
+
+  realpathForLookup(path, label = path) {
     if (!this.dotDirectoriesExist(path, label)) throw Error(label + ': No such file or directory');
     const handle = this.kernel.ptr.CreateFileW(wide(path), 0, 7, null, 3, 0x02000000, null);
     if (Native.address(handle) === 0xffffffffffffffffn) {
@@ -462,9 +526,8 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
       const buffer = new ArrayBuffer((size + 1) * 2);
       const length = this.kernel.u32.GetFinalPathNameByHandleW(handle, buffer, size + 1, 0);
       if (!length || length > size) throw Error('Cannot resolve path: ' + label);
-      const result = wideText(buffer);
-      // Keep ordinary DOS/UNC paths convenient for subsequent command operands.
-      return result.startsWith('\\\\?\\UNC\\') ? '\\\\' + result.slice(8) : result.replace(/^\\\\\?\\/, '');
+      // Reopening a stripped name can select a different file.
+      return wideText(buffer);
     } finally { this.kernel.CloseHandle(handle); }
   }
 
@@ -474,7 +537,9 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     const kind = directory ? 1 : 0;
     if (this.kernel.u8.CreateSymbolicLinkW(wide(path), wide(target), kind | 2)) return;
     if (this.kernel.GetLastError() === 87 && this.kernel.u8.CreateSymbolicLinkW(wide(path), wide(target), kind)) return;
-    throw Error('Cannot create symbolic link (Windows requires Developer Mode or link privileges): ' + path);
+    const error = this.kernel.GetLastError();
+    if (error === 1314) throw Error('Cannot create symbolic link (Windows requires Developer Mode or link privileges): ' + path);
+    throw this.handleError('Cannot create symbolic link: ' + path, error);
   }
 
   execute(program, args) {
@@ -492,7 +557,7 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
     if (!this.dotDirectoriesExist(path)) throw Error(`Cannot write ${path}`);
     const flags = 0x8000 | 0x100 | 1 | (exclusive ? 0x400 : 0) | (append ? 8 : truncate ? 0x200 : 0);
     const fd = this.libc._wopen.variadic(2)(wide(path), flags, mode);
-    if (fd < 0) throw Error(`Cannot write ${path}`);
+    if (fd < 0) throw this.libcError(`Cannot write ${path}`);
     return fd;
   }
 
@@ -500,10 +565,12 @@ export class WindowsConsoleAdapter extends ConsoleAdapter {
 
   umask(value) { return this.libc._umask(value); }
 
-  terminalName() {
+  inputIsTerminal() {
     const mode = new Uint32Array(1);
-    return this.kernel.GetConsoleMode(this.kernel.ptr.GetStdHandle(-10), mode.buffer) ? 'CONIN$' : null;
+    return Boolean(this.kernel.GetConsoleMode(this.kernel.ptr.GetStdHandle(-10), mode.buffer));
   }
+
+  terminalName() { return this.inputIsTerminal() ? 'CONIN$' : null; }
 
   enableANSI() {
     const handle = this.kernel.ptr.GetStdHandle(-11), mode = new Uint32Array(1);

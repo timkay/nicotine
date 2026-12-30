@@ -1,5 +1,5 @@
 import { runNetworkCommand } from './network/console/dispatch.js';
-import { versionLabel } from './release.js';
+import { showRequestedVersion } from './release.js';
 import { ConsoleApplication } from '../nicotine/console-application.js';
 
 // Both multi-call BusyBox and standalone commands use this invocation contract.
@@ -16,11 +16,7 @@ export class Command extends ConsoleApplication {
   }
 
   prepareArguments(args = nicotine.args) {
-    if (args.length === 1 && args[0] === '--version') {
-      nicotine.startup('console');
-      this.io.print(versionLabel(this.id));
-      return false;
-    }
+    if (showRequestedVersion(args, this.id, this.io)) return false;
     return super.prepareArguments(args);
   }
 

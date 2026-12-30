@@ -1,7 +1,7 @@
 import { runInstalledApplication } from '../nicotine/updates/start.js';
 import { ConsoleApplication } from '../nicotine/console-application.js';
 import { File } from '../nicotine/file.js';
-import { versionLabel } from './release.js';
+import { showRequestedVersion, versionLabel } from './release.js';
 import { runCommand } from './command-application.js';
 import { hasApplet } from './applet-directory.js';
 
@@ -80,6 +80,8 @@ export class MultiCallApplication extends ConsoleApplication {
     }
     if (!this.hasApplet(name)) { this.io.error(this.collection + ': ' + name + ': applet not implemented'); return 127; }
     this.id = name;
+    // The collection owns the release metadata, even for lazily loaded commands.
+    if (!leading.length && showRequestedVersion(args, name, this.io)) return 0;
     const command = await this.command(name);
     if (command.Adapter) this.io = new command.Adapter();
     const prefix = arguments_.slice(leading.length, arguments_.length - args.length);

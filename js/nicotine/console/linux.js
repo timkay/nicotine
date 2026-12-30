@@ -1,4 +1,5 @@
 import { fileTypeFromMode, PosixConsoleAdapter } from './posix.js';
+import { utf8 } from '../text.js';
 import { nativePath } from './posix-path.js';
 
 const STATX_ATTR_MOUNT_ROOT = 0x2000n;
@@ -7,15 +8,44 @@ const STATX_MNT_ID = 0x1000;
 export class LinuxConsoleAdapter extends PosixConsoleAdapter {
   constructor() {
     super('libc.so.6');
-    this.directoryNameOffset = 19n;
     this.pathLimit = 4096;
     this.directoryFlags = 0x90000; // O_DIRECTORY | O_CLOEXEC
+    this.noFollowFlags = 0x20000 | 0x800; // O_NOFOLLOW | O_NONBLOCK
     this.terminalSizeRequest = 0x5413n;
   }
 
   errnoPointer() { return this.libc.ptr.__errno_location(); }
 
   environmentPointer() { return Native.library('libdl.so.2').ptr.dlsym(null, 'environ'); }
+
+  list(path, decodeName = utf8, dirfd) {
+    const names = [];
+    const bytes = new Uint8Array(32768), data = new DataView(bytes.buffer);
+    const fd = this.openDirectoryFd(path, dirfd);
+    try {
+      for (;;) {
+        // Linux getdents64 returns a whole block of records, zero at EOF
+        // and a negative result on failure, including after a partial list.
+        const count = Number(this.libc.i64.getdents64(fd, bytes.buffer, BigInt(bytes.length)));
+        if (!count) return names;
+        if (count < 0) {
+          const error = this.errno();
+          if (error === 4) continue; // EINTR
+          throw Error('Cannot finish listing ' + path + ': ' + this.libc.str.strerror(error));
+        }
+        for (let offset = 0; offset < count;) {
+          // linux_dirent64 has a 16-bit d_reclen and a NUL-terminated d_name.
+          const start = offset + 19;
+          if (start >= count) throw Error('Incomplete directory entry: ' + path);
+          const next = offset + data.getUint16(offset + 16, true);
+          const end = bytes.indexOf(0, start);
+          if (next > count || end <= start || end >= next) throw Error('Invalid directory entry: ' + path);
+          names.push(decodeName(bytes.buffer.slice(start, end)));
+          offset = next;
+        }
+      }
+    } finally { this.close(fd); }
+  }
 
   directoryCaseSensitive(path) {
     const argument = nativePath(path);
@@ -45,6 +75,7 @@ export class LinuxConsoleAdapter extends PosixConsoleAdapter {
       mountRoot: Boolean(attributes & STATX_ATTR_MOUNT_ROOT),
       mountId: data.getUint32(0, true) & STATX_MNT_ID ? data.getBigUint64(144, true) : null,
       size: data.getBigUint64(40, true), allocated: data.getBigUint64(48, true) * 512n,
+      ioBlock: data.getUint32(4, true),
       links: data.getUint32(16, true), uid: data.getUint32(20, true), gid: data.getUint32(24, true),
       atimeNs: timestamp(64), ctimeNs: timestamp(96), mtimeNs: timestamp(112),
       rdevMajor: data.getUint32(128, true), rdevMinor: data.getUint32(132, true)};
@@ -54,7 +85,7 @@ export class LinuxConsoleAdapter extends PosixConsoleAdapter {
     const flags = 64 | 1 | (exclusive ? 128 : 0) | (append ? 1024 : truncate ? 512 : 0);
     const argument = nativePath(path);
     const fd = this.pathLibrary(argument).open.variadic(2)(argument, flags, mode);
-    if (fd < 0) throw Error(`Cannot write ${path}`);
+    if (fd < 0) throw this.libcError(`Cannot write ${path}`);
     return fd;
   }
 }

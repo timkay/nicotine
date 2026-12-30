@@ -37,16 +37,19 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
   open(path) {
     const argument = nativePath(path);
     const fd = this.pathLibrary(argument).open.variadic(2)(argument, 0, 0);
-    if (fd < 0) throw Error(`Cannot open ${path}`);
+    if (fd < 0) throw this.libcError(`Cannot open ${path}`);
     return fd;
   }
 
-  openWritableIfPresent(path) {
+  openWritableIfPresent(path, {noFollow = false} = {}) {
     const argument = nativePath(path);
-    const fd = this.pathLibrary(argument).open.variadic(2)(argument, 1, 0); // O_WRONLY
+    // A regular file might have become a FIFO since inspection. Let the
+    // caller check the descriptor before writing without waiting for a reader.
+    const flags = 1 | (noFollow ? this.noFollowFlags : 0); // O_WRONLY
+    const fd = this.pathLibrary(argument).open.variadic(2)(argument, flags, 0);
     if (fd >= 0) return fd;
     if (this.errno() === 2) return null; // ENOENT
-    throw Error(`Cannot open for writing: ${path}`);
+    throw this.libcError(`Cannot open for writing: ${path}`);
   }
 
   close(fd) { return this.libc.close(fd); }
@@ -63,7 +66,7 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
   }
 
   sync(fd) {
-    if (this.libc.fsync(fd) !== 0) throw Error('Cannot synchronize file');
+    if (this.libc.fsync(fd) !== 0) throw this.libcError('Cannot synchronize file');
   }
 
   setEnvironment(name, value) {
@@ -87,9 +90,8 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
   }
 
   metadataFailure(error, label, options) {
-    if (options?.required) throw Error(label + ': ' + this.libc.str.strerror(error));
-    if (error === 2 || (error === 20 && !options?.onlyMissing)) return null;
-    if (error === 20) throw Error('Not a directory: ' + label);
+    if (!options?.required && (error === 2 || (error === 20 && !options?.onlyMissing))) return null;
+    if (options?.required || options?.onlyMissing) throw Error(label + ': ' + this.libc.str.strerror(error));
     throw Error('Cannot inspect ' + label);
   }
 
@@ -113,13 +115,17 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
   mkdir(path, mode = 511) {
     const argument = nativePath(path);
     const result = this.pathLibrary(argument).mkdir(argument, mode);
-    if (result !== 0) throw Error(`Cannot create directory ${path}`);
+    if (result !== 0) throw this.libcError(`Cannot create directory ${path}`);
   }
 
   chmod(path, mode) {
     const argument = nativePath(path);
     const result = this.pathLibrary(argument).chmod(argument, mode);
     if (result !== 0) throw Error('Cannot change permissions: ' + path);
+  }
+
+  fchmod(fd, mode, message) {
+    if (this.libc.fchmod(fd, mode)) throw Error(message);
   }
 
   access(path, mode = 0, label = path) {
@@ -130,20 +136,24 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
   link(source, target) {
     const paths = nativePathPair(source, target);
     const failed = this.pathLibrary(paths[0]).link(...paths) !== 0;
-    if (failed) throw Error(`Cannot link ${source} to ${target}`);
+    if (failed) throw this.libcError(`Cannot link ${source} to ${target}`);
   }
 
 
-  rmdir(path) {
+  rmdir(path, label = 'Cannot remove directory ' + path) {
     const argument = nativePath(path);
-    if (this.pathLibrary(argument).rmdir(argument) !== 0)
-      throw Error(`Cannot remove directory ${path}`);
+    if (this.pathLibrary(argument).rmdir(argument) === 0) return;
+    const number = this.errno();
+    const error = Error(label + ': ' + this.libc.str.strerror(number));
+    if (number === (nicotine.platform === 'linux' ? 39 : 66)) error.code = 'ENOTEMPTY';
+    throw error;
   }
 
-  unlink(path) {
+  unlink(path, label = 'Cannot remove ' + path) {
     const argument = nativePath(path);
-    if (this.pathLibrary(argument).unlink(argument) !== 0)
-      throw Error(`Cannot remove ${path}`);
+    if (this.pathLibrary(argument).unlink(argument) === 0) return;
+    const number = this.errno();
+    throw Error(label + ': ' + this.libc.str.strerror(number));
   }
 
   exists(path) { return this.libc.access(path, 0) === 0; }
@@ -244,34 +254,8 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
     const fd = dirfd === undefined
       ? libc.open.variadic(2)(argument, this.directoryFlags, 0)
       : libc.openat.variadic(3)(dirfd, argument, this.directoryFlags, 0);
-    if (fd < 0) throw Error('Cannot open directory: ' + path);
+    if (fd < 0) throw Error('Cannot list ' + path);
     return fd;
-  }
-
-  list(path, decodeName = utf8, dirfd) {
-    const names = [];
-    let directory;
-    if (dirfd === undefined) {
-      const argument = nativePath(path);
-      directory = this.pathLibrary(argument).ptr.opendir(argument);
-    } else {
-      const fd = this.openDirectoryFd(path, dirfd);
-      directory = this.libc.ptr.fdopendir(fd);
-      if (Native.isNull(directory)) this.close(fd);
-    }
-    if (Native.isNull(directory)) throw Error(`Cannot list ${path}`);
-    try {
-      for (;;) {
-        const entry = this.libc.ptr.readdir(directory);
-        if (Native.isNull(entry)) break;
-        const pointer = Native.pointer(Native.address(entry) + this.directoryNameOffset);
-        const length = Number(this.libc.u64.strlen(pointer));
-        const bytes = new ArrayBuffer(length);
-        this.libc.ptr.memcpy(bytes, pointer, BigInt(length));
-        names.push(decodeName(bytes));
-      }
-    } finally { this.libc.closedir(directory); }
-    return names;
   }
 
   realpath(path) {
@@ -300,12 +284,14 @@ export class PosixConsoleAdapter extends ConsoleAdapter {
     }
     const paths = nativePathPair(nativeTarget, path);
     if (this.pathLibrary(paths[0]).symlink(...paths) !== 0)
-      throw Error('Cannot create symbolic link: ' + path);
+      throw this.libcError('Cannot create symbolic link: ' + path);
   }
 
   sleepMicroseconds(duration) { this.libc.usleep(duration); }
 
   umask(value) { return this.libc.umask(value); }
+
+  inputIsTerminal() { return Boolean(this.libc.isatty(0)); }
 
   terminalName() {
     const pointer = this.libc.ptr.ttyname(0);

@@ -58,7 +58,7 @@ export function writeCompressionOutput(io, {
     pending = false;
     if (!keep) {
       requireUnchangedSource(io, source, info);
-      if (io.windows && (info.attributes & 1)) io.removeReadOnly(source, info.id);
+      if (io.windows && (info.attributes & 1)) io.removeById(source, info.id, {ignoreReadOnly: true});
       else io.unlink(source);
     }
   } finally {
